@@ -10,7 +10,7 @@
     document.body.appendChild(root);
   }
 
-  // === 1. INJECT SCOPED STYLES ===
+  // === 1. SCOPED STYLES (7 Dynamic Seasonal/Event Themes + Compact Chat Preview) ===
   var CSS = [
     ':root{--mb-card:rgba(17,25,40,0.94);--mb-gold:#f5d896;--mb-gold-dim:#bfa163;--mb-mint:#8be0c0;--mb-text:#f6f3eb;--mb-muted:#a6b4c8;--mb-reg:#cbd4e2;--mb-com:#7de2b8;--mb-rare:#66beff;--mb-ur:#cc88ff;--mb-leg:#ffd369;--mb-border:rgba(245,216,150,0.28);}',
     '*{box-sizing:border-box;margin:0;padding:0;}',
@@ -20,20 +20,19 @@
     '.mb-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--mb-card);border:1px solid var(--mb-border);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.4);}',
     '.mb-brand{display:flex;align-items:center;gap:10px;}',
     '.mb-emblem{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,rgba(245,216,150,0.3),rgba(20,36,48,0.92));border:1.5px solid var(--mb-gold);display:grid;place-items:center;font-size:18px;}',
-    '.mb-brand h1{font-family:Georgia,serif;font-size:0.98rem;letter-spacing:0.04em;color:var(--mb-gold);}',
+    '.mb-brand h1{font-family:Georgia,serif;font-size:0.96rem;letter-spacing:0.03em;color:var(--mb-gold);}',
     '.mb-brand p{font-size:0.72rem;color:var(--mb-muted);}',
     '.mb-wallet{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
     '.mb-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:rgba(10,15,28,0.85);border:1px solid rgba(255,255,255,0.14);font-size:0.78rem;font-weight:700;}',
     '.mb-pill.sun{border-color:rgba(255,211,105,0.55);color:#fff0c2;}',
     '.mb-pill.cny{border-color:rgba(255,160,110,0.45);color:#ffd4ba;}',
-    '.mb-btn{cursor:pointer;border:1px solid var(--mb-border);background:rgba(245,216,150,0.12);color:var(--mb-gold);padding:5px 10px;border-radius:999px;font-size:0.75rem;font-weight:600;transition:transform .14s,background .18s;}',
+    '.mb-btn{cursor:pointer;border:1px solid var(--mb-border);background:rgba(245,216,150,0.12);color:var(--mb-gold);padding:5px 10px;border-radius:999px;font-size:0.74rem;font-weight:600;transition:transform .14s,background .18s;}',
     '.mb-btn:hover{background:rgba(245,216,150,0.24);transform:translateY(-1px);}',
     '.mb-btn.mint{border-color:rgba(139,224,192,0.5);color:#a7f3d8;background:rgba(139,224,192,0.12);}',
-    '.mb-btn.warn{border-color:rgba(255,130,130,0.5);color:#ffb3b3;background:rgba(255,110,110,0.14);}',
     '.mb-evbar{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(14,22,36,0.82);border:1px solid rgba(255,255,255,0.1);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:0.76rem;color:var(--mb-muted);}',
     '.mb-evbar strong{color:var(--mb-gold);}',
     '.mb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}',
-    '.mb-tab{flex:1 1 180px;cursor:pointer;text-align:left;padding:9px 12px;border-radius:12px;background:rgba(16,24,40,0.78);border:1px solid rgba(255,255,255,0.12);color:var(--mb-text);transition:all .18s;}',
+    '.mb-tab{flex:1 1 200px;cursor:pointer;text-align:left;padding:9px 12px;border-radius:12px;background:rgba(16,24,40,0.78);border:1px solid rgba(255,255,255,0.12);color:var(--mb-text);transition:all .18s;}',
     '.mb-tab:hover:not(.locked){border-color:rgba(245,216,150,0.5);}',
     '.mb-tab.active{background:linear-gradient(135deg,rgba(35,38,76,0.94),rgba(18,33,52,0.94));border-color:var(--mb-gold);box-shadow:0 0 18px rgba(245,216,150,0.18);}',
     '.mb-tab.locked{opacity:0.46;cursor:not-allowed;filter:grayscale(0.5);}',
@@ -42,19 +41,25 @@
     '.mb-badge.off{background:rgba(255,110,110,0.24);color:#ffadad;border:1px solid rgba(255,110,110,0.45);}',
     '.mb-badge.std{background:rgba(139,224,192,0.2);color:#b5f7df;border:1px solid rgba(139,224,192,0.4);}',
     '.mb-tab-t{font-family:Georgia,serif;font-size:0.9rem;font-weight:700;color:var(--mb-gold);}',
-    '.mb-tab-s{font-size:0.7rem;color:var(--mb-muted);margin-top:1px;}',
+    '.mb-tab-s{font-size:0.7rem;color:var(--mb-muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '.mb-stage{margin-top:10px;border-radius:16px;border:1px solid var(--mb-border);background:var(--mb-card);overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,0.48);}',
-    '.mb-hero{padding:16px 18px;display:grid;grid-template-columns:1.35fr 0.85fr;gap:14px;align-items:center;}',
-    '.mb-hero.theme-night{background:radial-gradient(circle at 75% 30%,rgba(176,108,255,0.26),transparent 58%),linear-gradient(135deg,#121a35 0%,#1d1638 100%);}',
-    '.mb-hero.theme-dawn{background:radial-gradient(circle at 75% 30%,rgba(255,206,110,0.26),transparent 58%),linear-gradient(135deg,#1d1a30 0%,#2d1e2e 100%);}',
+    '.mb-hero{padding:16px 18px;display:grid;grid-template-columns:1.45fr 0.75fr;gap:14px;align-items:center;}',
+    /* 7 Dynamic Banner Themes */
+    '.mb-hero.theme-night{background:radial-gradient(circle at 75% 30%,rgba(176,108,255,0.28),transparent 58%),linear-gradient(135deg,#121a35 0%,#1d1638 100%);}',
+    '.mb-hero.theme-dawn{background:radial-gradient(circle at 75% 30%,rgba(255,206,110,0.28),transparent 58%),linear-gradient(135deg,#1d1a30 0%,#2d1e2e 100%);}',
     '.mb-hero.theme-std{background:radial-gradient(circle at 75% 30%,rgba(139,224,192,0.24),transparent 58%),linear-gradient(135deg,#102032 0%,#142d3b 100%);}',
+    '.mb-hero.theme-winter{background:radial-gradient(circle at 75% 30%,rgba(150,220,255,0.28),transparent 58%),linear-gradient(135deg,#0f1f33 0%,#1b2c44 100%);}',
+    '.mb-hero.theme-sea{background:radial-gradient(circle at 75% 30%,rgba(72,216,228,0.28),transparent 58%),linear-gradient(135deg,#0c2233 0%,#123645 100%);}',
+    '.mb-hero.theme-forest{background:radial-gradient(circle at 75% 30%,rgba(122,226,158,0.26),transparent 58%),linear-gradient(135deg,#0f231e 0%,#183226 100%);}',
+    '.mb-hero.theme-autumn{background:radial-gradient(circle at 75% 30%,rgba(245,152,86,0.28),transparent 58%),linear-gradient(135deg,#291a16 0%,#36201a 100%);}',
+    '.mb-hero.theme-rose{background:radial-gradient(circle at 75% 30%,rgba(255,126,168,0.28),transparent 58%),linear-gradient(135deg,#2a1426 0%,#381928 100%);}',
     '.mb-hero h2{font-family:Georgia,serif;font-size:1.38rem;color:var(--mb-gold);margin:4px 0 6px;}',
     '.mb-hero-desc{font-size:0.8rem;line-height:1.48;color:#dbe2f0;margin-bottom:10px;}',
     '.mb-feat{display:flex;flex-direction:column;gap:5px;}',
     '.mb-chip{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(8,13,24,0.62);border:1px solid rgba(255,255,255,0.1);font-size:0.78rem;}',
     '.mb-chip.leg{border-color:rgba(255,211,105,0.55);}',
     '.mb-chip.ur{border-color:rgba(204,136,255,0.45);}',
-    '.mb-rtag{font-size:0.61rem;font-weight:800;padding:2px 6px;border-radius:5px;text-transform:uppercase;white-space:nowrap;}',
+    '.mb-rtag{font-size:0.6rem;font-weight:800;padding:2px 6px;border-radius:5px;text-transform:uppercase;white-space:nowrap;}',
     '.r-reg{background:rgba(203,212,226,0.14);color:var(--mb-reg);border:1px solid rgba(203,212,226,0.32);}',
     '.r-com{background:rgba(125,226,184,0.18);color:#9ff5d1;border:1px solid rgba(125,226,184,0.45);}',
     '.r-rare{background:rgba(102,190,255,0.2);color:#9ad4ff;border:1px solid rgba(102,190,255,0.52);}',
@@ -133,7 +138,6 @@
     '.mb-uptag{position:absolute;top:6px;right:6px;font-size:0.56rem;font-weight:800;padding:2px 5px;border-radius:4px;background:linear-gradient(90deg,#ff79ac,#ffc05c);color:#1c0c10;}',
     '.mb-shake{animation:mbShake .4s cubic-bezier(.36,.07,.19,.97) both;}',
     '@keyframes mbShake{10%,90%{transform:translate3d(-2px,1px,0);}20%,80%{transform:translate3d(4px,-2px,0);}30%,50%,70%{transform:translate3d(-4px,2px,0);}40%,60%{transform:translate3d(4px,-2px,0);}}',
-    /* Legend Overlay */
     '#mb-leg-ov{position:fixed;inset:0;z-index:1050;background:radial-gradient(circle at 50% 46%,rgba(56,36,12,0.93),rgba(7,10,20,0.97));display:none;align-items:center;justify-content:center;flex-direction:column;padding:18px;cursor:pointer;}',
     '#mb-leg-ov.active{display:flex;}',
     '#mb-leg-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}',
@@ -142,7 +146,6 @@
     '.mb-leg-txt .t2{font-family:Georgia,serif;font-size:1.65rem;color:#fff7dc;text-shadow:0 0 24px rgba(255,211,105,0.95);margin:6px 0 3px;}',
     '.mb-leg-txt .t3{font-size:0.84rem;color:#e2d4f8;}',
     '.mb-leg-txt .t4{font-size:0.72rem;color:var(--mb-gold-dim);margin-top:12px;}',
-    /* Modal & Toast */
     '.mb-mbg{position:fixed;inset:0;z-index:800;background:rgba(4,7,15,0.78);display:none;align-items:center;justify-content:center;padding:12px;}',
     '.mb-mbg.open{display:flex;}',
     '.mb-modal{width:100%;max-width:480px;max-height:82vh;overflow-y:auto;background:#121a2e;border:1px solid var(--mb-border);border-radius:16px;padding:16px;}',
@@ -164,7 +167,7 @@
   styleEl.textContent = CSS;
   document.head.appendChild(styleEl);
 
-  // === 2. DATA (Synced 100% with Meadowfall v13 — Outfit & Weapon Skin Gacha) ===
+  // === 2. DEFAULT FALLBACK DATA (100% Outfit & Weapon Skin; Overridden Dynamically by AI!) ===
   var BLOOM_META = {
     'Regular':    { flower: 'Hoa Cúc Dại',   emoji: '🌼', budTop: '#eef2f9', budMid: '#a9b6c9', petalColor: '#dfe6f2', inner: '#fff8e0', hint: 'hint-regular', rCls: 'r-reg', cCls: 'c-reg' },
     'Common':     { flower: 'Hoa Linh Lan',  emoji: '🌿', budTop: '#c4fae3', budMid: '#48b88c', petalColor: '#7de2b8', inner: '#ecfff7', hint: 'hint-common',  rCls: 'r-com', cCls: 'c-com' },
@@ -173,11 +176,12 @@
     'Legend':     { flower: 'Hoa Hồng Vàng', emoji: '🌹', budTop: '#fff3ba', budMid: '#f2a93b', petalColor: '#ffd369', inner: '#fffbe6', hint: 'hint-legend',  rCls: 'r-leg', cCls: 'c-leg' }
   };
 
-  var BANNERS = {
+  var VALID_THEMES = { night: 'theme-night', dawn: 'theme-dawn', std: 'theme-std', winter: 'theme-winter', sea: 'theme-sea', forest: 'theme-forest', autumn: 'theme-autumn', rose: 'theme-rose' };
+
+  var DEFAULT_PRESETS = {
     limited_night: {
-      id: 'limited_night', type: 'limited', name: 'Dạ Khúc Mưa Đêm', theme: 'theme-night', icon: '🪻',
-      sub: 'UP Legend (0.5%): Lễ Phục Tinh Hà · Skin Đèn Lồng Sao Đêm · Song Đao Nguyệt Ảnh',
-      desc: 'Banner Trang Phục & Skin Vũ Khí giới hạn 6 ngày theo sự kiện Phố Cổ Montclair. 5 bậc hoa cực gắt: 10 hạt bảo hiểm từ Rare+, Ultra Rare 1.9%, Hoa Hồng Vàng Legend 0.5% (Soft Pity 74, Hard Pity 90).',
+      id: 'limited_night', type: 'limited', name: 'Dạ Khúc Mưa Đêm', theme: 'night', icon: '🪻',
+      desc: 'Banner Trang Phục & Skin Vũ Khí giới hạn 6 ngày theo sự kiện Phố Cổ Montclair. 10 hạt bảo hiểm Rare+, Ultra Rare 1.9%, Hoa Hồng Vàng Legend 0.5% (Soft Pity 74, Hard Pity 90).',
       featuredLegend: [
         { name: 'Lễ Phục Tinh Hà Mưa Đêm', cat: 'Trang Phục · Limited', icon: '👗', lore: 'Bộ lễ phục nhung xanh đêm viền ánh sao rơi mỗi bước đi dưới mưa.' },
         { name: 'Skin: Đèn Lồng Sao Đêm', cat: 'Skin Vũ Khí Pháp Sư · Limited', icon: '🏮', lore: 'Pháp trượng lồng đèn ánh lam kéo theo vệt sao đêm mỗi lần xuất chiêu.' },
@@ -190,11 +194,10 @@
       ]
     },
     limited_dawn: {
-      id: 'limited_dawn', type: 'limited', name: 'Bình Minh Tháp Cổ', theme: 'theme-dawn', icon: '🌹',
-      sub: 'UP Legend (0.5%): Áo Choàng Hiệp Sĩ · Skin Trượng Bình Minh · Thánh Kiếm',
-      desc: 'Banner Trang Phục & Skin Vũ Khí giới hạn 6 ngày theo sự kiện Briarwood & Silvercrest. 5 bậc hoa siêu hiếm: 10 hạt bảo hiểm Rare+, Ultra Rare 1.9%, Legend 0.5%.',
+      id: 'limited_dawn', type: 'limited', name: 'Bình Minh Tháp Cổ', theme: 'dawn', icon: '🌹',
+      desc: 'Banner Trang Phục & Skin Vũ Khí giới hạn 6 ngày theo sự kiện Briarwood & Silvercrest. 10 hạt bảo hiểm Rare+, Ultra Rare 1.9%, Legend 0.5%.',
       featuredLegend: [
-        { name: 'Áo Choàng Hiệp Sĩ Hậu Kỷ', cat: 'Trang Phục · Limited', icon: '🧥', lore: 'Bộ giáp lễ hoàng gia vạt áo ánh bình minh rực rỡ.' },
+        { name: 'Áo Choàng Hiệp Sĩ Ký Ức', cat: 'Trang Phục · Limited', icon: '🧥', lore: 'Bộ giáp lễ hoàng gia vạt áo ánh bình minh rực rỡ.' },
         { name: 'Skin: Trượng Ánh Sáng Bình Minh', cat: 'Skin Vũ Khí Trị Liệu Sư · Limited', icon: '✨', lore: 'Pháp trượng pha lê vàng hồng dệt vòng sáng cánh hoa khi hồi máu.' },
         { name: 'Skin: Thánh Kiếm Bình Minh', cat: 'Skin Vũ Khí Hiệp Sĩ · Limited', icon: '⚔️', lore: 'Trường kiếm khắc hoa tuyết giọt rực sáng vệt nắng sớm mỗi nhát chém.' }
       ],
@@ -205,9 +208,8 @@
       ]
     },
     standard: {
-      id: 'standard', type: 'standard', name: 'Kho Báu Windmere', theme: 'theme-std', icon: '🪷',
-      sub: 'Mở vĩnh viễn — Trang Phục cổ điển & Skin Vũ Khí cho cả 5 chức nghiệp',
-      desc: 'Luống hoa vĩnh viễn bên Tượng Hoa Chuông Xanh tại Thành Cảng Windmere, quy tụ các bộ Trang Phục cổ điển, Phụ Kiện Thời Trang và Skin Vũ Khí cho 5 chức nghiệp.',
+      id: 'standard', type: 'standard', name: 'Kho Báu Windmere', theme: 'std', icon: '🪷',
+      desc: 'Luống hoa vĩnh viễn bên Tượng Hoa Chuông Xanh tại Thành Cảng Windmere, quy tụ các bộ Trang Phục cổ điển, Phụ Kiện Thời Trang và Skin Vũ Khí cho cả 5 chức nghiệp.',
       featuredLegend: [
         { name: 'Lễ Phục Chuông Xanh Hoàng Gia', cat: 'Trang Phục · Thường', icon: '👑', lore: 'Bộ cánh cổ điển danh giá nhất Windmere, gấu áo thêu hoa chuông bạc.' },
         { name: 'Skin: Pháp Trượng Khởi Nguyên', cat: 'Skin Vũ Khí Pháp Sư · Thường', icon: '🪄', lore: 'Skin pháp trượng mang dấu ấn hoa đồng hồ bản sơ khai của Meadowfall.' },
@@ -222,9 +224,7 @@
     }
   };
 
-  var STANDARD_LEGEND = BANNERS.standard.featuredLegend;
-  var STANDARD_UR = BANNERS.standard.featuredUR;
-  var POOL_RARE = [
+  var DEFAULT_RARE = [
     { name: 'Mũ Beret Lông Vũ Windmere', cat: 'Phụ Kiện Thời Trang', icon: '🎩', lore: 'Mốt mới nhất của giới lữ khách Thành Cảng Windmere.' },
     { name: 'Kính Gọng Vàng Cổ Điển', cat: 'Phụ Kiện Thời Trang', icon: '👓', lore: 'Đeo vào nhìn hiền khô như bác sĩ thú y chăm chỉ.' },
     { name: 'Skin: Kiếm Sắt Rèn Cổ', cat: 'Skin Vũ Khí Hiệp Sĩ', icon: '🗡️', lore: 'Thanh trường kiếm vân thép rèn tay từ xưởng rèn Windmere.' },
@@ -232,7 +232,7 @@
     { name: 'Skin: Trượng Gỗ Khắc Hoa', cat: 'Skin Vũ Khí Pháp Sư / Trị Liệu', icon: '🪄', lore: 'Thân gỗ sồi chạm hoa chuông, đầu trượng khảm đá trong.' },
     { name: 'Skin: Cung Săn Đồng Cỏ', cat: 'Skin Vũ Khí Thợ Săn', icon: '🏹', lore: 'Cánh cung uốn gọn nhẹ, khắc vân lông chim vùng Dandelion.' }
   ];
-  var POOL_COMMON = [
+  var DEFAULT_COMMON = [
     { name: 'Áo Sơ Mi Lanh Đồng Cỏ', cat: 'Trang Phục Thường Ngày', icon: '👔', lore: 'Vải lanh trắng thoáng nhẹ, hợp dạo chơi quanh đồi cỏ.' },
     { name: 'Khăn Choàng Cổ Kẻ Sọc', cat: 'Phụ Kiện Thời Trang', icon: '🧣', lore: 'Len mỏng dệt tay tông be nâu ấm áp kiểu châu Âu.' },
     { name: 'Găng Tay Da Lữ Hành', cat: 'Phụ Kiện Thời Trang', icon: '🧤', lore: 'Da mềm ôm tay, hợp phối với áo choàng đi thám hiểm.' },
@@ -240,7 +240,7 @@
     { name: 'Dây Ruy Băng Cột Tóc Lụa', cat: 'Phụ Kiện Thời Trang', icon: '🎀', lore: 'Dải lụa mềm điểm xuyết mái tóc ở Phố Cổ Montclair.' },
     { name: 'Vỏ Kiếm / Bao Tên Khắc Đồng', cat: 'Phụ Kiện Skin Vũ Khí', icon: '🛡️', lore: 'Ốp trang trí ánh đồng cổ tăng độ bóng bẩy cho vũ khí.' }
   ];
-  var POOL_REGULAR = [
+  var DEFAULT_REGULAR = [
     { name: 'Bột Nhuộm Mây Trắng', cat: 'Nhuộm Trang Phục', icon: '🎨', lore: 'Nhuộm sắc trắng kem dịu mắt cho áo choàng và váy.' },
     { name: 'Bột Nhuộm Xanh Lam Nhạt', cat: 'Nhuộm Trang Phục', icon: '🎨', lore: 'Sắc xanh trời bến cảng Windmere dùng nhuộm trang phục.' },
     { name: 'Bột Nhuộm Vàng Rơm', cat: 'Nhuộm Trang Phục', icon: '🎨', lore: 'Tông vàng nắng nhẹ cho áo khoác và khăn choàng.' },
@@ -257,13 +257,90 @@
     { cny: 648, seeds: 6480, label: 'Gói Huyền Thoại · 648¥' }
   ];
 
-  // === 3. READ CONFIG FROM AI (window.MEADOWFALL_BLOOM) ===
+  // === 3. DYNAMIC BANNER COMPILER (Reads AI's window.MEADOWFALL_BLOOM Live!) ===
+  function normItems(arr, fallbackArr, defCat, defIcon) {
+    if (!Array.isArray(arr) || !arr.length) return fallbackArr;
+    return arr.map(function (it) {
+      if (typeof it === 'string') return { name: it, cat: defCat, icon: defIcon, lore: 'Vật phẩm thời trang tinh xảo trong Meadowfall.' };
+      return {
+        name: it.name || 'Trang Phục Đặc Biệt',
+        cat: it.cat || defCat,
+        icon: it.icon || defIcon,
+        lore: it.lore || 'Vật phẩm thời trang tinh xảo trong Meadowfall.'
+      };
+    });
+  }
+  function makeSub(b) {
+    if (b.sub) return b.sub;
+    var names = b.featuredLegend.slice(0, 3).map(function (x) { return x.name; }).join(' · ');
+    return (b.type === 'limited' ? 'UP Legend (0.5%): ' : 'Vĩnh viễn: ') + names;
+  }
+  function buildBannerObj(raw, id, type, fallback) {
+    var src = raw || fallback;
+    var themeKey = (src.theme || fallback.theme || 'night').replace(/^theme-/, '');
+    var obj = {
+      id: id,
+      type: type,
+      name: src.name || fallback.name,
+      theme: VALID_THEMES[themeKey] || 'theme-night',
+      icon: src.icon || fallback.icon || '🌸',
+      desc: src.desc || fallback.desc,
+      daysLeft: typeof src.daysLeft === 'number' ? src.daysLeft : null,
+      featuredLegend: normItems(src.featuredLegend, fallback.featuredLegend, type === 'limited' ? 'Trang Phục · Limited' : 'Trang Phục · Thường', '👗'),
+      featuredUR: normItems(src.featuredUR, fallback.featuredUR, type === 'limited' ? 'Phụ Kiện / Skin · Limited' : 'Trang Phục / Skin', '✨')
+    };
+    obj.sub = makeSub(obj);
+    return obj;
+  }
+
   var cfg = window.MEADOWFALL_BLOOM || {};
+  var POOL_RARE = normItems(cfg.customRare, DEFAULT_RARE, 'Phụ Kiện / Skin Rare', '💠');
+  var POOL_COMMON = normItems(cfg.customCommon, DEFAULT_COMMON, 'Trang Phục Common', '🌿');
+  var POOL_REGULAR = normItems(cfg.customRegular, DEFAULT_REGULAR, 'Nhuộm / Phụ Kiện', '🎨');
+
+  var BANNERS = {};
+  var BANNER_ORDER = [];
+
+  // Build Standard Banner (always present, overridable via cfg.standardBanner)
+  var stdObj = buildBannerObj(cfg.standardBanner, 'standard', 'standard', DEFAULT_PRESETS.standard);
+
+  // Build Dynamic Limited Banner(s) from cfg.limitedBanners OR cfg.limitedBanner OR fallback preset!
+  var hasCustomLim = false;
+  if (Array.isArray(cfg.limitedBanners) && cfg.limitedBanners.length) {
+    hasCustomLim = true;
+    cfg.limitedBanners.forEach(function (lb, idx) {
+      var bid = lb.id || ('limited_' + idx);
+      BANNERS[bid] = buildBannerObj(lb, bid, 'limited', DEFAULT_PRESETS.limited_night);
+      BANNER_ORDER.push(bid);
+    });
+  } else if (cfg.limitedBanner && typeof cfg.limitedBanner === 'object') {
+    hasCustomLim = true;
+    BANNERS.limited = buildBannerObj(cfg.limitedBanner, 'limited', 'limited', DEFAULT_PRESETS.limited_night);
+    BANNER_ORDER.push('limited');
+  } else {
+    // Legacy preset fallback
+    BANNERS.limited_night = buildBannerObj(null, 'limited_night', 'limited', DEFAULT_PRESETS.limited_night);
+    BANNERS.limited_dawn = buildBannerObj(null, 'limited_dawn', 'limited', DEFAULT_PRESETS.limited_dawn);
+    BANNER_ORDER.push('limited_night', 'limited_dawn');
+  }
+  BANNERS.standard = stdObj;
+  BANNER_ORDER.push('standard');
+
+  var STANDARD_LEGEND = BANNERS.standard.featuredLegend;
+  var STANDARD_UR = BANNERS.standard.featuredUR;
+
+  var limitedOpen = cfg.limitedOpen !== false;
+  var initialActive = 'standard';
+  if (cfg.activeTab && BANNERS[cfg.activeTab]) initialActive = cfg.activeTab;
+  else if (cfg.banner && BANNERS[cfg.banner]) initialActive = cfg.banner;
+  else if (limitedOpen) initialActive = BANNER_ORDER[0];
+  if (!limitedOpen && BANNERS[initialActive].type === 'limited') initialActive = 'standard';
+
   var state = {
     seeds: typeof cfg.seeds === 'number' ? cfg.seeds : 3200,
     cnySpent: typeof cfg.cnySpent === 'number' ? cfg.cnySpent : 0,
-    activeBanner: BANNERS[cfg.banner] ? cfg.banner : 'limited_night',
-    limitedOpen: cfg.limitedOpen !== false,
+    activeBanner: initialActive,
+    limitedOpen: limitedOpen,
     limitedDaysLeft: typeof cfg.limitedDaysLeft === 'number' ? cfg.limitedDaysLeft : 6,
     pityLim: typeof cfg.pityLim === 'number' ? cfg.pityLim : 0,
     pityStd: typeof cfg.pityStd === 'number' ? cfg.pityStd : 0,
@@ -273,9 +350,6 @@
     totalPulls: 0,
     lastBatch: null
   };
-  if (!state.limitedOpen && BANNERS[state.activeBanner].type === 'limited') {
-    state.activeBanner = 'standard';
-  }
 
   // === 4. BUILD DOM ===
   root.innerHTML = [
@@ -294,7 +368,6 @@
     '    <span id="mb-evtxt"></span>',
     '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
     '      <button class="mb-btn" id="mb-btn-blind">👁️ Hào quang nụ: Hiện</button>',
-    '      <button class="mb-btn" id="mb-btn-lim">🔄 Bật/Tắt Limited</button>',
     '    </div>',
     '  </div>',
     '  <div class="mb-tabs" id="mb-tabs"></div>',
@@ -336,7 +409,7 @@
     '    </div>',
     '    <div class="mb-grid" id="mb-grid"></div>',
     '    <div class="mb-copybox" id="mb-copybox">',
-    '      <div style="font-size:0.72rem;color:#9ff5d1;margin-bottom:4px;">📋 Chọn & Copy đoạn dưới đây dán vào khung chat để AI nhận đồ:</div>',
+    '      <div style="font-size:0.72rem;color:#9ff5d1;margin-bottom:4px;">📋 Chọn & Copy đoạn dưới đây dán vào khung chat để AI nhận Trang Phục & Skin Vũ Khí:</div>',
     '      <textarea id="mb-copyta" readonly></textarea>',
     '    </div>',
     '  </div>',
@@ -361,10 +434,8 @@
   function playNote(freq, dur, type, vol, delay, slideTo) {
     var ctx = getCtx(); if (!ctx) return;
     var now = ctx.currentTime + (delay || 0);
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freq, now);
+    var osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, now);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur * 0.85);
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.linearRampToValueAtTime(vol || 0.08, now + 0.018);
@@ -374,10 +445,8 @@
   }
   function playPop(dur, vol, delay, hpFreq) {
     var ctx = getCtx(); if (!ctx) return;
-    var now = ctx.currentTime + (delay || 0);
-    var len = Math.floor(ctx.sampleRate * dur);
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var d = buf.getChannelData(0);
+    var now = ctx.currentTime + (delay || 0), len = Math.floor(ctx.sampleRate * dur);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
     for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
     var src = ctx.createBufferSource(); src.buffer = buf;
     var flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(hpFreq || 2200, now);
@@ -405,17 +474,13 @@
     } else if (r === 'Legend') {
       playNote(261.63, 1.35, 'triangle', 0.095, 0);
       playNote(392, 1.35, 'sine', 0.072, 0.04);
-      [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093].forEach(function (f, i) {
-        playNote(f, 1.05, 'triangle', 0.096, 0.05 + i * 0.06);
-      });
+      [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093].forEach(function (f, i) { playNote(f, 1.05, 'triangle', 0.096, 0.05 + i * 0.06); });
       playPop(0.32, 0.06, 0.12, 3600);
     }
   }
 
   // === 6. PETAL BURST CANVAS ===
-  var bCanvas = $('mb-burst-canvas');
-  var bCtx = bCanvas.getContext('2d');
-  var parts = [], waves = [];
+  var bCanvas = $('mb-burst-canvas'), bCtx = bCanvas.getContext('2d'), parts = [], waves = [];
   function resizeB() { bCanvas.width = window.innerWidth; bCanvas.height = window.innerHeight; }
   window.addEventListener('resize', resizeB); resizeB();
 
@@ -425,8 +490,7 @@
     var spdMax = r === 'Legend' ? 11.5 : r === 'Ultra Rare' ? 8.2 : r === 'Rare' ? 6.0 : 4.4;
     waves.push({ x: cx, y: cy, r: 8, maxR: r === 'Legend' ? 250 : r === 'Ultra Rare' ? 170 : 115, c: m.petalColor, a: 0.95, w: r === 'Legend' ? 5 : 2.8 });
     for (var i = 0; i < cnt; i++) {
-      var ang = (Math.PI * 2 * i) / cnt + (Math.random() - 0.5) * 0.35;
-      var sp = 1.6 + Math.random() * spdMax;
+      var ang = (Math.PI * 2 * i) / cnt + (Math.random() - 0.5) * 0.35, sp = 1.6 + Math.random() * spdMax;
       parts.push({
         x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - (r === 'Legend' ? 1.6 : 0.7),
         s: (i % 3 === 0) ? (2 + Math.random() * 2.8) : (5 + Math.random() * 6.5),
@@ -551,6 +615,9 @@
     if (c < 1944) return 'Đảng 648 Chính Hiệu';
     return 'Cá Voi Nuôi Sống Cổ Đông!';
   }
+  function getDays(b) {
+    return typeof b.daysLeft === 'number' ? b.daysLeft : state.limitedDaysLeft;
+  }
   function renderTop() {
     $('mb-seeds').textContent = state.seeds.toLocaleString();
     $('mb-cny').textContent = state.cnySpent.toLocaleString();
@@ -558,24 +625,21 @@
     $('mb-btn-sound').textContent = state.soundOn ? '🔊 Tiếng: Bật' : '🔇 Tiếng: Tắt';
     $('mb-btn-blind').textContent = state.blindMode ? '🙈 Hào quang: Ẩn' : '👁️ Hào quang: Hiện';
     if (state.limitedOpen) {
-      $('mb-evtxt').innerHTML = '📅 <strong>Đợt Event có Banner Limited</strong> (Còn <strong>' + state.limitedDaysLeft + '/6 ngày</strong>)';
-      $('mb-btn-lim').textContent = '🔄 Giả lập: Event Không Limited';
-      $('mb-btn-lim').className = 'mb-btn';
+      var limNames = BANNER_ORDER.filter(function (k) { return BANNERS[k].type === 'limited'; }).map(function (k) { return BANNERS[k].name; }).join(' & ');
+      $('mb-evtxt').innerHTML = '📅 <strong>Đang mở Limited:</strong> ' + limNames + ' (Còn <strong>' + state.limitedDaysLeft + '/6 ngày</strong>)';
     } else {
-      $('mb-evtxt').innerHTML = '📅 Đợt Event xen kẽ <strong>KHÔNG có Banner Limited</strong> (chỉ mở Kho Báu Windmere)';
-      $('mb-btn-lim').textContent = '🌸 Bật Limited 6 Ngày';
-      $('mb-btn-lim').className = 'mb-btn warn';
+      $('mb-evtxt').innerHTML = '📅 Đợt Event hiện tại <strong>KHÔNG có Banner Limited</strong> — chỉ mở vĩnh viễn <strong>' + BANNERS.standard.name + '</strong>';
     }
   }
   function renderTabs() {
     var w = $('mb-tabs'); w.innerHTML = '';
     if (!state.limitedOpen && BANNERS[state.activeBanner].type === 'limited') state.activeBanner = 'standard';
-    Object.keys(BANNERS).forEach(function (k) {
+    BANNER_ORDER.forEach(function (k) {
       var b = BANNERS[k], closed = b.type === 'limited' && !state.limitedOpen;
       var btn = document.createElement('button');
       btn.className = 'mb-tab' + (state.activeBanner === b.id ? ' active' : '') + (closed ? ' locked' : '');
       var bCls = closed ? 'off' : (b.type === 'limited' ? 'lim' : 'std');
-      var bTxt = closed ? 'TẠM ĐÓNG' : (b.type === 'limited' ? ('LIMITED · CÒN ' + state.limitedDaysLeft + '/6 NGÀY') : 'THƯỜNG · VĨNH VIỄN');
+      var bTxt = closed ? 'TẠM ĐÓNG · ĐỢT NÀY KHÔNG CÓ LIMITED' : (b.type === 'limited' ? ('LIMITED · CÒN ' + getDays(b) + '/6 NGÀY') : 'THƯỜNG · VĨNH VIỄN');
       btn.innerHTML = '<span class="mb-badge ' + bCls + '">' + bTxt + '</span><div class="mb-tab-t">' + b.icon + ' ' + b.name + '</div><div class="mb-tab-s">' + b.sub + '</div>';
       btn.onclick = function () {
         if (closed) { showToast('Đợt Event này không mở Banner Limited!'); return; }
@@ -589,15 +653,15 @@
     $('mb-hero').className = 'mb-hero ' + b.theme;
     var hb = $('mb-hbadge');
     hb.className = 'mb-badge ' + (isLim ? 'lim' : 'std');
-    hb.textContent = isLim ? ('BANNER LIMITED · CÒN ' + state.limitedDaysLeft + '/6 NGÀY') : 'BANNER THƯỜNG · MỞ VĨNH VIỄN';
+    hb.textContent = isLim ? ('BANNER LIMITED · CÒN ' + getDays(b) + '/6 NGÀY') : 'BANNER THƯỜNG · MỞ VĨNH VIỄN';
     $('mb-htitle').textContent = b.name;
     $('mb-hdesc').textContent = b.desc;
     $('mb-aico').textContent = b.icon;
     var f = $('mb-hfeat'); f.innerHTML = '';
-    b.featuredLegend.slice(0, 2).forEach(function (it) {
-      f.innerHTML += '<div class="mb-chip leg"><span class="mb-rtag r-leg">🌹 LEGEND 0.5%</span><span>' + it.icon + ' <strong>' + it.name + '</strong></span></div>';
+    b.featuredLegend.slice(0, 3).forEach(function (it) {
+      f.innerHTML += '<div class="mb-chip leg"><span class="mb-rtag r-leg">🌹 LEGEND 0.5%</span><span>' + it.icon + ' <strong>' + it.name + '</strong> <small style="color:#a6b4c8">(' + it.cat + ')</small></span></div>';
     });
-    b.featuredUR.slice(0, 2).forEach(function (it) {
+    b.featuredUR.slice(0, 3).forEach(function (it) {
       f.innerHTML += '<div class="mb-chip ur"><span class="mb-rtag r-ur">🪻 ULTRA RARE 1.9%</span><span>' + it.icon + ' <strong>' + it.name + '</strong></span></div>';
     });
     $('mb-pity').textContent = (isLim ? state.pityLim : state.pityStd) + ' / 90';
@@ -662,7 +726,7 @@
 
   function doPull(count, silentInit) {
     var b = BANNERS[state.activeBanner];
-    if (b.type === 'limited' && !state.limitedOpen) { showToast('Đợt này không có Limited — chọn Kho Báu Windmere!'); return; }
+    if (b.type === 'limited' && !state.limitedOpen) { showToast('Đợt này không có Limited — chọn ' + BANNERS.standard.name + '!'); return; }
     var cost = count * 160;
     if (state.seeds < cost) { showToast('Thiếu Hạt Nắng! Cần ' + cost.toLocaleString() + ' Hạt Nắng (bấm + Nạp ¥).'); return; }
     state.seeds -= cost;
@@ -706,11 +770,6 @@
         bk.querySelector('.mb-bud-stage').innerHTML = '<div class="mb-bud-halo"></div>' + budSVG(o.it.rarity, state.blindMode);
       }
     });
-  };
-  $('mb-btn-lim').onclick = function () {
-    state.limitedOpen = !state.limitedOpen;
-    if (!state.limitedOpen) state.activeBanner = 'standard';
-    renderTop(); renderTabs(); renderStage();
   };
   $('mb-btn-all').onclick = function () {
     var rem = curCards.filter(function (o) { return !o.el.classList.contains('flipped'); });
