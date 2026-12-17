@@ -164,7 +164,7 @@
   styleEl.textContent = CSS;
   document.head.appendChild(styleEl);
 
-  // === 2. DATA (Synced 100% with Meadowfall v12 Story & OPW) ===
+  // === 2. DATA (Synced 100% with Meadowfall v13 — Outfit & Weapon Skin Gacha) ===
   var BLOOM_META = {
     'Regular':    { flower: 'Hoa Cúc Dại',   emoji: '🌼', budTop: '#eef2f9', budMid: '#a9b6c9', petalColor: '#dfe6f2', inner: '#fff8e0', hint: 'hint-regular', rCls: 'r-reg', cCls: 'c-reg' },
     'Common':     { flower: 'Hoa Linh Lan',  emoji: '🌿', budTop: '#c4fae3', budMid: '#48b88c', petalColor: '#7de2b8', inner: '#ecfff7', hint: 'hint-common',  rCls: 'r-com', cCls: 'c-com' },
@@ -176,46 +176,48 @@
   var BANNERS = {
     limited_night: {
       id: 'limited_night', type: 'limited', name: 'Dạ Khúc Mưa Đêm', theme: 'theme-night', icon: '🪻',
-      sub: 'UP Legend (0.5%): Lễ Phục Tinh Hà Mưa Đêm & Dù Mây Ngân Hà',
-      desc: 'Mở giới hạn 6 ngày theo sự kiện Phố Cổ Montclair. 5 bậc hoa cực gắt: 10 hạt bảo hiểm từ Rare+, Ultra Rare 1.9%, Hoa Hồng Vàng Legend 0.5% (Soft Pity 74, Hard Pity 90).',
+      sub: 'UP Legend (0.5%): Lễ Phục Tinh Hà · Skin Đèn Lồng Sao Đêm · Song Đao Nguyệt Ảnh',
+      desc: 'Banner Trang Phục & Skin Vũ Khí giới hạn 6 ngày theo sự kiện Phố Cổ Montclair. 5 bậc hoa cực gắt: 10 hạt bảo hiểm từ Rare+, Ultra Rare 1.9%, Hoa Hồng Vàng Legend 0.5% (Soft Pity 74, Hard Pity 90).',
       featuredLegend: [
-        { name: 'Lễ Phục Tinh Hà Mưa Đêm', cat: 'Trang Phục Mộng Tưởng · Limited', icon: '👗', lore: 'Ánh sao đêm lấp lánh quanh gấu váy dưới cơn mưa phùn.' },
-        { name: 'Dù Mây Ngân Hà', cat: 'Phụ Kiện Bay · Limited', icon: '☂️', lore: 'Lướt qua vực mây không tốn thể lực, để lại vệt ánh lam.' }
+        { name: 'Lễ Phục Tinh Hà Mưa Đêm', cat: 'Trang Phục · Limited', icon: '👗', lore: 'Bộ lễ phục nhung xanh đêm viền ánh sao rơi mỗi bước đi dưới mưa.' },
+        { name: 'Skin: Đèn Lồng Sao Đêm', cat: 'Skin Vũ Khí Pháp Sư · Limited', icon: '🏮', lore: 'Pháp trượng lồng đèn ánh lam kéo theo vệt sao đêm mỗi lần xuất chiêu.' },
+        { name: 'Skin: Song Đao Nguyệt Ảnh', cat: 'Skin Vũ Khí Thích Khách · Limited', icon: '🗡️', lore: 'Hai lưỡi đoản đao ánh bạc tím để lại tàn ảnh mưa bụi khi lướt bóng.' }
       ],
       featuredUR: [
-        { name: 'Khăn Choàng Đổi Diện Mạo Tím', cat: 'Trang Phục Mộng Tưởng', icon: '🧣', lore: 'Che giấu ngoại hình trong 5 phút — món tủ của giới đào lửa.' },
-        { name: 'Ống Nhòm Sao Băng', cat: 'Phụ Kiện Thám Hiểm', icon: '🔭', lore: 'Soi rõ dấu chân ký ức và ngõ ngách ẩn sau lớp sương.' },
-        { name: 'Đèn Lồng Montclair', cat: 'Vũ Khí Pháp Sư', icon: '🏮', lore: 'Ánh đèn ấm tăng độ chính xác cho Pháp Sư trong dungeon.' }
+        { name: 'Áo Choàng Mưa Phùn Montclair', cat: 'Trang Phục · Limited', icon: '🧥', lore: 'Áo choàng hai lớp cản mưa thanh lịch thêu hoa diên vĩ bạc.' },
+        { name: 'Skin: Nỏ Mưa Đêm Bạc', cat: 'Skin Vũ Khí Thợ Săn · Limited', icon: '🏹', lore: 'Nỏ dây cót khảm đá lam bắn ra vệt mũi tên ánh sương.' },
+        { name: 'Khăn Choàng Lụa Tím Đêm', cat: 'Phụ Kiện Thời Trang · Limited', icon: '🧣', lore: 'Khăn lụa mỏng ánh tím thẫm bay nhẹ theo gió phố cổ.' }
       ]
     },
     limited_dawn: {
       id: 'limited_dawn', type: 'limited', name: 'Bình Minh Tháp Cổ', theme: 'theme-dawn', icon: '🌹',
-      sub: 'UP Legend (0.5%): Áo Choàng Hiệp Sĩ Hậu Kỷ & Trượng Ánh Sáng Bình Minh',
-      desc: 'Mở giới hạn 6 ngày theo sự kiện Rừng Briarwood & Đỉnh Tuyết Silvercrest. 5 bậc hoa siêu hiếm: 10 hạt bảo hiểm Rare+, Ultra Rare 1.9%, Legend 0.5%.',
+      sub: 'UP Legend (0.5%): Áo Choàng Hiệp Sĩ · Skin Trượng Bình Minh · Thánh Kiếm',
+      desc: 'Banner Trang Phục & Skin Vũ Khí giới hạn 6 ngày theo sự kiện Briarwood & Silvercrest. 5 bậc hoa siêu hiếm: 10 hạt bảo hiểm Rare+, Ultra Rare 1.9%, Legend 0.5%.',
       featuredLegend: [
-        { name: 'Áo Choàng Hiệp Sĩ Hậu Kỷ', cat: 'Trang Phục Mộng Tưởng · Limited', icon: '🧥', lore: 'Vạt áo tỏa sắc bình minh, trấn tĩnh cỗ máy dây cót.' },
-        { name: 'Trượng Ánh Sáng Bình Minh', cat: 'Vũ Khí Trị Liệu Sư · Limited', icon: '✨', lore: 'Luồng sáng từ đầu trượng dệt vòng trị liệu hồi phục cả tổ đội.' }
+        { name: 'Áo Choàng Hiệp Sĩ Hậu Kỷ', cat: 'Trang Phục · Limited', icon: '🧥', lore: 'Bộ giáp lễ hoàng gia vạt áo ánh bình minh rực rỡ.' },
+        { name: 'Skin: Trượng Ánh Sáng Bình Minh', cat: 'Skin Vũ Khí Trị Liệu Sư · Limited', icon: '✨', lore: 'Pháp trượng pha lê vàng hồng dệt vòng sáng cánh hoa khi hồi máu.' },
+        { name: 'Skin: Thánh Kiếm Bình Minh', cat: 'Skin Vũ Khí Hiệp Sĩ · Limited', icon: '⚔️', lore: 'Trường kiếm khắc hoa tuyết giọt rực sáng vệt nắng sớm mỗi nhát chém.' }
       ],
       featuredUR: [
-        { name: 'Kiếm Bạc Briarwood', cat: 'Vũ Khí Hiệp Sĩ', icon: '⚔️', lore: 'Lưỡi kiếm bạc khắc hoa tuyết giọt rèn từ rừng cổ.' },
-        { name: 'Giày Chuông Sớm Mai', cat: 'Trang Phục Mộng Tưởng', icon: '👢', lore: 'Thu nhỏ cơ thể để len lỏi vào mọi ngõ ngách bí mật.' },
-        { name: 'Nỏ Dây Cót Mạ Vàng', cat: 'Vũ Khí Thợ Săn', icon: '🏹', lore: 'Lên dây êm ái không phát tiếng động, sát thương chí mạng cao.' }
+        { name: 'Lễ Phục Sương Mai Silvercrest', cat: 'Trang Phục · Limited', icon: '👘', lore: 'Áo khoác cổ lông trắng kết khuy đồng chạm khắc cầu kỳ.' },
+        { name: 'Skin: Cung Nắng Sớm Briarwood', cat: 'Skin Vũ Khí Thợ Săn · Limited', icon: '🏹', lore: 'Cánh cung gỗ bạch dương nạm vàng tỏa bụi sáng lúc giương dây.' },
+        { name: 'Giày Chuông Sớm Mai', cat: 'Phụ Kiện Thời Trang · Limited', icon: '👢', lore: 'Đôi bốt da trắng gắn chuông bạc nhỏ ngân nhẹ theo từng bước.' }
       ]
     },
     standard: {
       id: 'standard', type: 'standard', name: 'Kho Báu Windmere', theme: 'theme-std', icon: '🪷',
-      sub: 'Mở vĩnh viễn quanh năm — kể cả đợt Event không có Limited',
-      desc: 'Luống hoa vĩnh viễn bên Tượng Hoa Chuông Xanh tại Thành Cảng Windmere, quy tụ Thú Cưỡi Bay, Trang Phục Mộng Tưởng cổ điển, Nội Thất Trang Viên và sách Phép thuật.',
+      sub: 'Mở vĩnh viễn — Trang Phục cổ điển & Skin Vũ Khí cho cả 5 chức nghiệp',
+      desc: 'Luống hoa vĩnh viễn bên Tượng Hoa Chuông Xanh tại Thành Cảng Windmere, quy tụ các bộ Trang Phục cổ điển, Phụ Kiện Thời Trang và Skin Vũ Khí cho 5 chức nghiệp.',
       featuredLegend: [
-        { name: 'Cừu Mây Hoàng Kim', cat: 'Thú Cưỡi Bay · Thường', icon: '🐑', lore: 'Bộ lông mềm như mây chiều, chở hai người bay qua tháp đồng hồ.' },
-        { name: 'Lễ Phục Chuông Xanh Hoàng Gia', cat: 'Trang Phục Mộng Tưởng', icon: '👑', lore: 'Tiếng chuông đồng vang nhẹ theo từng bước chân trên đá cuội.' },
-        { name: 'Pháp Trượng Khởi Nguyên', cat: 'Vũ Khí Huyền Thoại', icon: '🪄', lore: 'Di vật mang dấu ấn bản Demo đầu tiên của Meadowfall.' }
+        { name: 'Lễ Phục Chuông Xanh Hoàng Gia', cat: 'Trang Phục · Thường', icon: '👑', lore: 'Bộ cánh cổ điển danh giá nhất Windmere, gấu áo thêu hoa chuông bạc.' },
+        { name: 'Skin: Pháp Trượng Khởi Nguyên', cat: 'Skin Vũ Khí Pháp Sư · Thường', icon: '🪄', lore: 'Skin pháp trượng mang dấu ấn hoa đồng hồ bản sơ khai của Meadowfall.' },
+        { name: 'Skin: Trường Kiếm Gió Biển', cat: 'Skin Vũ Khí Hiệp Sĩ · Thường', icon: '⚔️', lore: 'Lưỡi kiếm sáng bóng như mây chiều bến cảng Windmere.' }
       ],
       featuredUR: [
-        { name: 'Áo Choàng Bồ Công Anh Mạ Vàng', cat: 'Trang Phục Mộng Tưởng', icon: '🌼', lore: 'Lướt gió xa gấp đôi áo choàng thường, rải cánh hoa vàng.' },
-        { name: 'Giày Chuông Đêm', cat: 'Trang Phục Mộng Tưởng', icon: '🥿', lore: 'Bước chân không gây tiếng động trên mái ngói cổ.' },
-        { name: 'Cáo Tuyết Silvercrest', cat: 'Thú Cưỡi Kỳ Ảo', icon: '🦊', lore: 'Chạy băng băng qua Đỉnh Tuyết Silvercrest bất chấp tuyết dày.' },
-        { name: 'Song Đao Bóng Đêm', cat: 'Vũ Khí Thích Khách', icon: '🗡️', lore: 'Hai lưỡi đoản đao phủ sương đêm dành cho Thích Khách.' }
+        { name: 'Áo Choàng Bồ Công Anh Mạ Vàng', cat: 'Trang Phục · Thường', icon: '🌼', lore: 'Vạt áo nhẹ như tơ, rải ánh cánh bồ công anh mỗi khi lướt gió.' },
+        { name: 'Skin: Song Đao Sương Đêm', cat: 'Skin Vũ Khí Thích Khách · Thường', icon: '🗡️', lore: 'Cặp đoản đao khắc vân lá tầm xuân sắc lạnh.' },
+        { name: 'Skin: Chuông Bạc Hoa Linh Lan', cat: 'Skin Vũ Khí Trị Liệu Sư · Thường', icon: '🔔', lore: 'Chuông trị liệu tạo hình nhánh linh lan rung vang dịu mắt.' },
+        { name: 'Bộ Đồ Thủy Thủ Hải Đăng Solis', cat: 'Trang Phục · Thường', icon: '⚓', lore: 'Set áo khoác hải quân trắng xanh đậm chất vịnh biển châu Âu.' }
       ]
     }
   };
@@ -223,27 +225,28 @@
   var STANDARD_LEGEND = BANNERS.standard.featuredLegend;
   var STANDARD_UR = BANNERS.standard.featuredUR;
   var POOL_RARE = [
-    { name: 'Mũ Beret Lông Vũ', cat: 'Phụ Kiện Thời Trang', icon: '🎩', lore: 'Mốt mới nhất của giới lữ khách Thành Cảng Windmere.' },
-    { name: 'Kính Gọng Vàng Cận Thị', cat: 'Phụ Kiện Thời Trang', icon: '👓', lore: 'Đeo vào nhìn hiền khô như bác sĩ thú y chăm chỉ.' },
-    { name: 'Sách Phép Đánh Bóng Đồng Xu', cat: 'Phép Thuật', icon: '✨', lore: 'Biến xu đồng sáng chói như vàng ròng suốt 10 phút.' },
-    { name: 'Sách Phép Nét Chữ Quý Tộc', cat: 'Phép Thuật', icon: '📜', lore: 'Chữ xấu cỡ nào cũng hóa nét bút vương giả đóng dấu sáp.' },
-    { name: 'Bếp Lò Gạch Đỏ Cổ', cat: 'Nội Thất Trang Viên', icon: '🧱', lore: 'Đặt tại Trang Viên giúp tăng 25% tỉ lệ nấu món 3★.' },
-    { name: 'Vòng Cổ Thông Ngữ Thú', cat: 'Phụ Kiện Thám Hiểm', icon: '🔔', lore: 'Hiểu trọn lời càu nhàu của chó mèo quanh đài phun nước.' }
+    { name: 'Mũ Beret Lông Vũ Windmere', cat: 'Phụ Kiện Thời Trang', icon: '🎩', lore: 'Mốt mới nhất của giới lữ khách Thành Cảng Windmere.' },
+    { name: 'Kính Gọng Vàng Cổ Điển', cat: 'Phụ Kiện Thời Trang', icon: '👓', lore: 'Đeo vào nhìn hiền khô như bác sĩ thú y chăm chỉ.' },
+    { name: 'Skin: Kiếm Sắt Rèn Cổ', cat: 'Skin Vũ Khí Hiệp Sĩ', icon: '🗡️', lore: 'Thanh trường kiếm vân thép rèn tay từ xưởng rèn Windmere.' },
+    { name: 'Skin: Đoản Đao Da Lộn', cat: 'Skin Vũ Khí Thích Khách', icon: '🔪', lore: 'Chuôi quấn da lộn nâu sẫm gọn gàng, lưỡi mảnh sắc bén.' },
+    { name: 'Skin: Trượng Gỗ Khắc Hoa', cat: 'Skin Vũ Khí Pháp Sư / Trị Liệu', icon: '🪄', lore: 'Thân gỗ sồi chạm hoa chuông, đầu trượng khảm đá trong.' },
+    { name: 'Skin: Cung Săn Đồng Cỏ', cat: 'Skin Vũ Khí Thợ Săn', icon: '🏹', lore: 'Cánh cung uốn gọn nhẹ, khắc vân lông chim vùng Dandelion.' }
   ];
   var POOL_COMMON = [
-    { name: 'Hạt Giống Oải Hương Đêm', cat: 'Hạt Giống Trang Viên', icon: '🌱', lore: 'Gieo trồng tại Trang Viên Riêng, nở hoa xanh biếc về đêm.' },
-    { name: 'Khăn Tay Thêu Hoa', cat: 'Phụ Kiện Thời Trang', icon: '🧻', lore: 'Vải lanh trắng mềm mại, thêu nhành hoa chuông xanh.' },
-    { name: 'Đèn Bàn Gỗ Sồi', cat: 'Nội Thất Trang Viên', icon: '🛋️', lore: 'Tăng nhẹ điểm Tiện Nghi cho phòng đọc sách Trang Viên.' },
-    { name: 'Bình Tưới Đồng Cổ', cat: 'Dụng Cụ Canh Tác', icon: '🪴', lore: 'Tưới mượt luống ruộng, giữ ẩm đất lâu hơn.' },
-    { name: 'Bột Làm Bánh Hảo Hạng', cat: 'Nguyên Liệu Nấu Ăn', icon: '🥐', lore: 'Xay mịn từ lúa mì nắng sớm Đồng Cỏ Dandelion.' },
-    { name: 'Dây Ruy Băng Lụa', cat: 'Phụ Kiện May Mặc', icon: '🎀', lore: 'Dùng điểm xuyết mũ và áo choàng ở Phố Cổ Montclair.' }
+    { name: 'Áo Sơ Mi Lanh Đồng Cỏ', cat: 'Trang Phục Thường Ngày', icon: '👔', lore: 'Vải lanh trắng thoáng nhẹ, hợp dạo chơi quanh đồi cỏ.' },
+    { name: 'Khăn Choàng Cổ Kẻ Sọc', cat: 'Phụ Kiện Thời Trang', icon: '🧣', lore: 'Len mỏng dệt tay tông be nâu ấm áp kiểu châu Âu.' },
+    { name: 'Găng Tay Da Lữ Hành', cat: 'Phụ Kiện Thời Trang', icon: '🧤', lore: 'Da mềm ôm tay, hợp phối với áo choàng đi thám hiểm.' },
+    { name: 'Giày Bốt Da Nâu Cổ Thấp', cat: 'Phụ Kiện Thời Trang', icon: '🥾', lore: 'Khâu chỉ nổi chắc chắn, hợp phối nhiều set đồ thường ngày.' },
+    { name: 'Dây Ruy Băng Cột Tóc Lụa', cat: 'Phụ Kiện Thời Trang', icon: '🎀', lore: 'Dải lụa mềm điểm xuyết mái tóc ở Phố Cổ Montclair.' },
+    { name: 'Vỏ Kiếm / Bao Tên Khắc Đồng', cat: 'Phụ Kiện Skin Vũ Khí', icon: '🛡️', lore: 'Ốp trang trí ánh đồng cổ tăng độ bóng bẩy cho vũ khí.' }
   ];
   var POOL_REGULAR = [
-    { name: 'Bột Nhuộm Mây Trắng', cat: 'Nguyên Liệu Nhuộm', icon: '🎨', lore: 'Nhuộm sắc trắng kem dịu mắt cho áo choàng.' },
-    { name: 'Thuốc Hồi Ma Lực Nhỏ', cat: 'Tiêu Hao', icon: '🧪', lore: 'Vị bạc hà the mát, hồi nhẹ 35% Ma Lực.' },
-    { name: 'Xu Phụ Kiện Bạc', cat: 'Tiền Tệ Phụ', icon: '🪙', lore: 'Dùng đổi cúc áo và chỉ màu tại Phố Thợ May.' },
-    { name: 'Pháo Hoa Chuông Xanh', cat: 'Đạo Cụ Vui', icon: '🎆', lore: 'Bắn lên trời phát tiếng chuông vui tai giữa quảng trường.' },
-    { name: 'Bánh Táo Nướng Ấm', cat: 'Ẩm Thực', icon: '🥧', lore: 'Hương quế ngọt lịm, chó hoang ngửi thấy là chạy theo ngay.' }
+    { name: 'Bột Nhuộm Mây Trắng', cat: 'Nhuộm Trang Phục', icon: '🎨', lore: 'Nhuộm sắc trắng kem dịu mắt cho áo choàng và váy.' },
+    { name: 'Bột Nhuộm Xanh Lam Nhạt', cat: 'Nhuộm Trang Phục', icon: '🎨', lore: 'Sắc xanh trời bến cảng Windmere dùng nhuộm trang phục.' },
+    { name: 'Bột Nhuộm Vàng Rơm', cat: 'Nhuộm Trang Phục', icon: '🎨', lore: 'Tông vàng nắng nhẹ cho áo khoác và khăn choàng.' },
+    { name: 'Cúc Áo Đồng Cổ Điển', cat: 'Phụ Kiện May Mặc', icon: '🪙', lore: 'Dùng đính trang trí áo choàng tại Phố Thợ May.' },
+    { name: 'Dây Đeo Vũ Khí Tua Rua', cat: 'Trang Trí Vũ Khí', icon: '🎗️', lore: 'Móc treo trang trí cán kiếm, cung hoặc pháp trượng.' },
+    { name: 'Vải Lanh Trơn May Mặc', cat: 'Nguyên Liệu May Trang Phục', icon: '🧵', lore: 'Tấm vải cơ bản dùng may ghép trang phục tại Montclair.' }
   ];
   var TOPUP_PACKS = [
     { cny: 6, seeds: 60, label: 'Gói Mì Gói · 6¥' },
@@ -279,7 +282,7 @@
     '<canvas id="mb-burst-canvas"></canvas>',
     '<div class="mb-wrap" id="mb-app">',
     '  <div class="mb-top">',
-    '    <div class="mb-brand"><div class="mb-emblem">🌸</div><div><h1>MEADOWFALL · VƯỜN BLOOMING</h1><p id="mb-whale">Đảng Cày Chay Trong Sáng</p></div></div>',
+    '    <div class="mb-brand"><div class="mb-emblem">🌸</div><div><h1>MEADOWFALL · VƯỜN BLOOMING (TRANG PHỤC & SKIN VŨ KHÍ)</h1><p id="mb-whale">Đảng Cày Chay Trong Sáng</p></div></div>',
     '    <div class="mb-wallet">',
     '      <div class="mb-pill sun">☀️ <span id="mb-seeds">0</span> Hạt Nắng</div>',
     '      <div class="mb-pill cny">💸 ¥<span id="mb-cny">0</span></div>',
