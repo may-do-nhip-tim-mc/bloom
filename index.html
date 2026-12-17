@@ -1,610 +1,200 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Meadowfall — Vườn Blooming (5 Bậc Hoa)</title>
-<style>
-  :root {
-    --bg-deep: #0b111d;
-    --bg-card: rgba(18, 26, 42, 0.88);
-    --gold: #f5d896;
-    --gold-dim: #bfa163;
-    --mint: #8be0c0;
-    --text-main: #f6f3eb;
-    --text-muted: #a6b4c8;
-    --c-regular: #cbd4e2;
-    --c-common: #7de2b8;
-    --c-rare: #66beff;
-    --c-ur: #cc88ff;
-    --c-legend: #ffd369;
-    --border-soft: rgba(245, 216, 150, 0.26);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: radial-gradient(circle at 50% 10%, #1d3145 0%, #0e1728 52%, #070b14 100%);
-    color: var(--text-main);
-    min-height: 100vh;
-    overflow-x: hidden;
-    position: relative;
-  }
-  #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  #burst-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 950; pointer-events: none; }
-  .app { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 18px 16px 56px; }
+(function () {
+  'use strict';
+  if (window.__MEADOWFALL_BLOOM_MOUNTED__) return;
+  window.__MEADOWFALL_BLOOM_MOUNTED__ = true;
 
-  /* Header */
-  .topbar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 12px; padding: 14px 18px;
-    background: var(--bg-card); border: 1px solid var(--border-soft);
-    border-radius: 16px; backdrop-filter: blur(12px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-emblem {
-    width: 44px; height: 44px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(245,216,150,0.32), rgba(20,36,48,0.92));
-    border: 1.5px solid var(--gold);
-    display: grid; place-items: center; font-size: 21px;
-    box-shadow: 0 0 18px rgba(245, 216, 150, 0.3);
-  }
-  .brand h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.16rem; letter-spacing: 0.04em; color: var(--gold); }
-  .brand p { font-size: 0.78rem; color: var(--text-muted); }
-  .wallet { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
-    border-radius: 999px; background: rgba(10, 15, 28, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.85rem; font-weight: 600;
-  }
-  .pill.sun { border-color: rgba(255, 211, 105, 0.55); color: #fff0c2; }
-  .pill.cny { border-color: rgba(255, 160, 110, 0.45); color: #ffd4ba; }
-  .btn-sm {
-    cursor: pointer; border: 1px solid var(--border-soft);
-    background: rgba(245, 216, 150, 0.12); color: var(--gold);
-    padding: 7px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-    transition: transform .15s, background .2s, box-shadow .2s;
-  }
-  .btn-sm:hover { background: rgba(245, 216, 150, 0.24); box-shadow: 0 0 14px rgba(245, 216, 150, 0.25); transform: translateY(-1px); }
-  .btn-sm.farm { border-color: rgba(139, 224, 192, 0.48); color: #a7f3d8; background: rgba(139, 224, 192, 0.12); }
-  .btn-sm.off-lim { border-color: rgba(255, 130, 130, 0.5); color: #ffb3b3; background: rgba(255, 110, 110, 0.14); }
-
-  /* Event Banner Bar */
-  .event-bar {
-    margin-top: 14px; padding: 10px 16px; border-radius: 12px;
-    background: rgba(15, 23, 38, 0.78); border: 1px solid rgba(255,255,255,0.1);
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    font-size: 0.82rem; color: var(--text-muted);
-  }
-  .event-bar strong { color: var(--gold); }
-
-  /* Banner Tabs */
-  .banner-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  .tab-btn {
-    flex: 1 1 220px; cursor: pointer; text-align: left; padding: 13px 16px;
-    border-radius: 14px; background: rgba(16, 24, 40, 0.74);
-    border: 1px solid rgba(255, 255, 255, 0.12); color: var(--text-main);
-    transition: all .2s ease;
-  }
-  .tab-btn:hover:not(.locked) { border-color: rgba(245, 216, 150, 0.45); transform: translateY(-1px); }
-  .tab-btn.active {
-    background: linear-gradient(135deg, rgba(35, 38, 76, 0.92), rgba(18, 33, 52, 0.92));
-    border-color: var(--gold); box-shadow: 0 0 24px rgba(245, 216, 150, 0.18);
-  }
-  .tab-btn.locked { opacity: 0.46; cursor: not-allowed; filter: grayscale(0.5); }
-  .tab-badge {
-    display: inline-block; font-size: 0.67rem; font-weight: 700;
-    letter-spacing: 0.05em; text-transform: uppercase;
-    padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
-  }
-  .badge-limited { background: linear-gradient(90deg, #b86bff, #f59f64); color: #fff; }
-  .badge-closed { background: rgba(255, 110, 110, 0.24); color: #ffadad; border: 1px solid rgba(255, 110, 110, 0.45); }
-  .badge-std { background: rgba(139, 224, 192, 0.2); color: #b5f7df; border: 1px solid rgba(139, 224, 192, 0.4); }
-  .tab-title { font-family: Georgia, serif; font-size: 1rem; font-weight: 700; color: var(--gold); }
-  .tab-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
-
-  /* Main Stage Card */
-  .stage {
-    margin-top: 16px; border-radius: 22px; border: 1px solid var(--border-soft);
-    background: var(--bg-card); backdrop-filter: blur(14px);
-    overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-  }
-  .stage-hero {
-    padding: 26px 26px 22px; position: relative;
-    display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px;
-    align-items: center; min-height: 285px;
-  }
-  .stage-hero.theme-night {
-    background: radial-gradient(circle at 75% 30%, rgba(176, 108, 255, 0.26), transparent 55%),
-                radial-gradient(circle at 20% 80%, rgba(102, 190, 255, 0.2), transparent 50%),
-                linear-gradient(135deg, #121a35 0%, #1d1638 100%);
-  }
-  .stage-hero.theme-dawn {
-    background: radial-gradient(circle at 75% 30%, rgba(255, 206, 110, 0.26), transparent 55%),
-                radial-gradient(circle at 20% 80%, rgba(255, 132, 146, 0.18), transparent 50%),
-                linear-gradient(135deg, #1d1a30 0%, #2d1e2e 100%);
-  }
-  .stage-hero.theme-std {
-    background: radial-gradient(circle at 75% 30%, rgba(139, 224, 192, 0.24), transparent 55%),
-                radial-gradient(circle at 20% 80%, rgba(102, 190, 255, 0.16), transparent 50%),
-                linear-gradient(135deg, #102032 0%, #142d3b 100%);
-  }
-  .hero-info h2 {
-    font-family: Georgia, serif; font-size: 1.85rem; color: var(--gold);
-    margin: 8px 0 8px; text-shadow: 0 2px 16px rgba(245, 216, 150, 0.28);
-  }
-  .hero-desc { font-size: 0.92rem; line-height: 1.55; color: #dbe2f0; margin-bottom: 14px; }
-  .featured-list { display: flex; flex-direction: column; gap: 8px; }
-  .feat-chip {
-    display: flex; align-items: center; gap: 10px; padding: 8px 12px;
-    border-radius: 10px; background: rgba(8, 13, 24, 0.58);
-    border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.85rem;
-  }
-  .feat-chip.legend { border-color: rgba(255, 211, 105, 0.55); }
-  .feat-chip.ur { border-color: rgba(204, 136, 255, 0.45); }
-  .tag-rarity {
-    font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 6px;
-    text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
-  }
-  .r-regular { background: rgba(203,212,226,0.14); color: var(--c-regular); border: 1px solid rgba(203,212,226,0.32); }
-  .r-common { background: rgba(125,226,184,0.18); color: #9ff5d1; border: 1px solid rgba(125,226,184,0.45); }
-  .r-rare { background: rgba(102,190,255,0.2); color: #9ad4ff; border: 1px solid rgba(102,190,255,0.52); }
-  .r-ur { background: rgba(204,136,255,0.22); color: #e7c2ff; border: 1px solid rgba(204,136,255,0.62); }
-  .r-legend { background: linear-gradient(90deg, #ffd369, #ffa263); color: #1a1204; box-shadow: 0 0 12px rgba(255,211,105,0.45); }
-
-  /* Meadow Stone Arch Garden Visual */
-  .garden-wrap { display: grid; place-items: center; position: relative; height: 235px; }
-  .stone-arch {
-    width: 196px; height: 220px; border-radius: 98px 98px 22px 22px;
-    border: 2px solid rgba(245, 216, 150, 0.52);
-    background: linear-gradient(180deg, rgba(255,248,220,0.08) 0%, rgba(139,224,192,0.08) 65%, rgba(28,36,34,0.72) 100%);
-    box-shadow: inset 0 0 32px rgba(245, 216, 150, 0.16), 0 0 36px rgba(139, 224, 192, 0.16);
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-    padding-bottom: 18px; position: relative; overflow: hidden;
-  }
-  .arch-glow {
-    position: absolute; top: 34px; width: 112px; height: 112px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(245,216,150,0.42), rgba(204,136,255,0.18) 55%, transparent 72%);
-    animation: breathe 3.4s ease-in-out infinite;
-  }
-  .arch-flower {
-    position: relative; z-index: 2; font-size: 62px; margin-bottom: 6px;
-    filter: drop-shadow(0 6px 18px rgba(245,216,150,0.42));
-    animation: floatBloom 3.8s ease-in-out infinite;
-  }
-  .arch-soil {
-    width: 164px; height: 24px; border-radius: 50%;
-    background: radial-gradient(ellipse at center, #3b5748 0%, #1d2e29 70%, #101621 100%);
-    border-top: 1px solid rgba(139, 224, 192, 0.45);
-    position: relative; z-index: 1;
-  }
-  @keyframes breathe { 0%,100% { transform: scale(1); opacity: 0.78; } 50% { transform: scale(1.14); opacity: 1; } }
-  @keyframes floatBloom { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-
-  /* Controls & Pity Footer */
-  .stage-controls {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 14px; padding: 18px 24px;
-    background: rgba(8, 13, 24, 0.82); border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .pity-box { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.84rem; color: var(--text-muted); }
-  .pity-box strong { color: var(--gold); }
-  .pull-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .pull-btn {
-    cursor: pointer; border: none; border-radius: 14px; padding: 12px 22px;
-    font-weight: 700; font-size: 0.95rem;
-    display: flex; flex-direction: column; align-items: center; min-width: 176px;
-    transition: transform .15s, box-shadow .2s, filter .2s;
-  }
-  .pull-btn small { font-weight: 600; font-size: 0.74rem; opacity: 0.9; margin-top: 2px; }
-  .pull-1 { background: linear-gradient(135deg, #1f465e, #2f697d); color: #fff; border: 1px solid rgba(139, 224, 192, 0.45); }
-  .pull-10 { background: linear-gradient(135deg, #f5d896, #e89e52); color: #1c1204; box-shadow: 0 6px 24px rgba(245, 216, 150, 0.35); }
-  .pull-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
-  .pull-btn:active { transform: translateY(0); }
-
-  .bloom-guide {
-    display: flex; flex-wrap: wrap; gap: 10px 14px; justify-content: center;
-    padding: 10px 16px; font-size: 0.75rem; color: var(--text-muted);
-    background: rgba(11, 17, 30, 0.68); border-top: 1px solid rgba(255,255,255,0.06);
+  var root = document.getElementById('meadowfall-bloom-root');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'meadowfall-bloom-root';
+    document.body.appendChild(root);
   }
 
-  /* Interactive Unopened Flower Garden Panel */
-  .results-panel {
-    margin-top: 18px; padding: 22px 20px; border-radius: 20px;
-    background: linear-gradient(180deg, rgba(16, 26, 40, 0.94), rgba(11, 19, 30, 0.94));
-    border: 1px solid var(--border-soft);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
-    display: none;
-  }
-  .results-panel.show { display: block; animation: panelIn .38s ease-out; }
-  @keyframes panelIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  // === 1. INJECT SCOPED STYLES ===
+  var CSS = [
+    ':root{--mb-card:rgba(17,25,40,0.94);--mb-gold:#f5d896;--mb-gold-dim:#bfa163;--mb-mint:#8be0c0;--mb-text:#f6f3eb;--mb-muted:#a6b4c8;--mb-reg:#cbd4e2;--mb-com:#7de2b8;--mb-rare:#66beff;--mb-ur:#cc88ff;--mb-leg:#ffd369;--mb-border:rgba(245,216,150,0.28);}',
+    '*{box-sizing:border-box;margin:0;padding:0;}',
+    'html,body{background:#0b111d;color:var(--mb-text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:hidden;}',
+    '.mb-wrap{position:relative;max-width:960px;margin:0 auto;padding:12px 12px 26px;background:radial-gradient(circle at 50% 6%,#1a2e42 0%,#0d1526 56%,#070b14 100%);min-height:100vh;}',
+    '#mb-burst-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:950;pointer-events:none;}',
+    '.mb-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--mb-card);border:1px solid var(--mb-border);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.4);}',
+    '.mb-brand{display:flex;align-items:center;gap:10px;}',
+    '.mb-emblem{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,rgba(245,216,150,0.3),rgba(20,36,48,0.92));border:1.5px solid var(--mb-gold);display:grid;place-items:center;font-size:18px;}',
+    '.mb-brand h1{font-family:Georgia,serif;font-size:0.98rem;letter-spacing:0.04em;color:var(--mb-gold);}',
+    '.mb-brand p{font-size:0.72rem;color:var(--mb-muted);}',
+    '.mb-wallet{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
+    '.mb-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:rgba(10,15,28,0.85);border:1px solid rgba(255,255,255,0.14);font-size:0.78rem;font-weight:700;}',
+    '.mb-pill.sun{border-color:rgba(255,211,105,0.55);color:#fff0c2;}',
+    '.mb-pill.cny{border-color:rgba(255,160,110,0.45);color:#ffd4ba;}',
+    '.mb-btn{cursor:pointer;border:1px solid var(--mb-border);background:rgba(245,216,150,0.12);color:var(--mb-gold);padding:5px 10px;border-radius:999px;font-size:0.75rem;font-weight:600;transition:transform .14s,background .18s;}',
+    '.mb-btn:hover{background:rgba(245,216,150,0.24);transform:translateY(-1px);}',
+    '.mb-btn.mint{border-color:rgba(139,224,192,0.5);color:#a7f3d8;background:rgba(139,224,192,0.12);}',
+    '.mb-btn.warn{border-color:rgba(255,130,130,0.5);color:#ffb3b3;background:rgba(255,110,110,0.14);}',
+    '.mb-evbar{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(14,22,36,0.82);border:1px solid rgba(255,255,255,0.1);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:0.76rem;color:var(--mb-muted);}',
+    '.mb-evbar strong{color:var(--mb-gold);}',
+    '.mb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}',
+    '.mb-tab{flex:1 1 180px;cursor:pointer;text-align:left;padding:9px 12px;border-radius:12px;background:rgba(16,24,40,0.78);border:1px solid rgba(255,255,255,0.12);color:var(--mb-text);transition:all .18s;}',
+    '.mb-tab:hover:not(.locked){border-color:rgba(245,216,150,0.5);}',
+    '.mb-tab.active{background:linear-gradient(135deg,rgba(35,38,76,0.94),rgba(18,33,52,0.94));border-color:var(--mb-gold);box-shadow:0 0 18px rgba(245,216,150,0.18);}',
+    '.mb-tab.locked{opacity:0.46;cursor:not-allowed;filter:grayscale(0.5);}',
+    '.mb-badge{display:inline-block;font-size:0.62rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-bottom:3px;}',
+    '.mb-badge.lim{background:linear-gradient(90deg,#b86bff,#f59f64);color:#fff;}',
+    '.mb-badge.off{background:rgba(255,110,110,0.24);color:#ffadad;border:1px solid rgba(255,110,110,0.45);}',
+    '.mb-badge.std{background:rgba(139,224,192,0.2);color:#b5f7df;border:1px solid rgba(139,224,192,0.4);}',
+    '.mb-tab-t{font-family:Georgia,serif;font-size:0.9rem;font-weight:700;color:var(--mb-gold);}',
+    '.mb-tab-s{font-size:0.7rem;color:var(--mb-muted);margin-top:1px;}',
+    '.mb-stage{margin-top:10px;border-radius:16px;border:1px solid var(--mb-border);background:var(--mb-card);overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,0.48);}',
+    '.mb-hero{padding:16px 18px;display:grid;grid-template-columns:1.35fr 0.85fr;gap:14px;align-items:center;}',
+    '.mb-hero.theme-night{background:radial-gradient(circle at 75% 30%,rgba(176,108,255,0.26),transparent 58%),linear-gradient(135deg,#121a35 0%,#1d1638 100%);}',
+    '.mb-hero.theme-dawn{background:radial-gradient(circle at 75% 30%,rgba(255,206,110,0.26),transparent 58%),linear-gradient(135deg,#1d1a30 0%,#2d1e2e 100%);}',
+    '.mb-hero.theme-std{background:radial-gradient(circle at 75% 30%,rgba(139,224,192,0.24),transparent 58%),linear-gradient(135deg,#102032 0%,#142d3b 100%);}',
+    '.mb-hero h2{font-family:Georgia,serif;font-size:1.38rem;color:var(--mb-gold);margin:4px 0 6px;}',
+    '.mb-hero-desc{font-size:0.8rem;line-height:1.48;color:#dbe2f0;margin-bottom:10px;}',
+    '.mb-feat{display:flex;flex-direction:column;gap:5px;}',
+    '.mb-chip{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(8,13,24,0.62);border:1px solid rgba(255,255,255,0.1);font-size:0.78rem;}',
+    '.mb-chip.leg{border-color:rgba(255,211,105,0.55);}',
+    '.mb-chip.ur{border-color:rgba(204,136,255,0.45);}',
+    '.mb-rtag{font-size:0.61rem;font-weight:800;padding:2px 6px;border-radius:5px;text-transform:uppercase;white-space:nowrap;}',
+    '.r-reg{background:rgba(203,212,226,0.14);color:var(--mb-reg);border:1px solid rgba(203,212,226,0.32);}',
+    '.r-com{background:rgba(125,226,184,0.18);color:#9ff5d1;border:1px solid rgba(125,226,184,0.45);}',
+    '.r-rare{background:rgba(102,190,255,0.2);color:#9ad4ff;border:1px solid rgba(102,190,255,0.52);}',
+    '.r-ur{background:rgba(204,136,255,0.22);color:#e7c2ff;border:1px solid rgba(204,136,255,0.62);}',
+    '.r-leg{background:linear-gradient(90deg,#ffd369,#ffa263);color:#1a1204;box-shadow:0 0 10px rgba(255,211,105,0.45);}',
+    '.mb-arch-wrap{display:grid;place-items:center;}',
+    '.mb-arch{width:144px;height:164px;border-radius:72px 72px 16px 16px;border:1.8px solid rgba(245,216,150,0.52);background:linear-gradient(180deg,rgba(255,248,220,0.08) 0%,rgba(139,224,192,0.08) 65%,rgba(28,36,34,0.75) 100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:14px;position:relative;overflow:hidden;}',
+    '.mb-arch-glow{position:absolute;top:24px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,rgba(245,216,150,0.42),rgba(204,136,255,0.18) 55%,transparent 72%);animation:mbBreathe 3.2s ease-in-out infinite;}',
+    '.mb-arch-ico{position:relative;z-index:2;font-size:48px;margin-bottom:4px;animation:mbFloat 3.6s ease-in-out infinite;}',
+    '.mb-arch-soil{width:120px;height:18px;border-radius:50%;background:radial-gradient(ellipse at center,#3b5748 0%,#1d2e29 70%,#101621 100%);border-top:1px solid rgba(139,224,192,0.45);}',
+    '@keyframes mbBreathe{0%,100%{transform:scale(1);opacity:0.75;}50%{transform:scale(1.14);opacity:1;}}',
+    '@keyframes mbFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}',
+    '.mb-ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:rgba(8,13,24,0.86);border-top:1px solid rgba(255,255,255,0.08);}',
+    '.mb-pity{display:flex;flex-wrap:wrap;gap:12px;font-size:0.78rem;color:var(--mb-muted);}',
+    '.mb-pity strong{color:var(--mb-gold);}',
+    '.mb-pulls{display:flex;flex-wrap:wrap;gap:8px;}',
+    '.mb-pull-btn{cursor:pointer;border:none;border-radius:12px;padding:9px 16px;font-weight:700;font-size:0.85rem;display:flex;flex-direction:column;align-items:center;min-width:146px;transition:transform .14s,filter .18s;}',
+    '.mb-pull-btn small{font-weight:600;font-size:0.68rem;opacity:0.9;margin-top:1px;}',
+    '.mb-pull-btn.p1{background:linear-gradient(135deg,#1f465e,#2f697d);color:#fff;border:1px solid rgba(139,224,192,0.45);}',
+    '.mb-pull-btn.p10{background:linear-gradient(135deg,#f5d896,#e89e52);color:#1c1204;box-shadow:0 4px 18px rgba(245,216,150,0.3);}',
+    '.mb-pull-btn:hover{transform:translateY(-2px);filter:brightness(1.08);}',
+    '.mb-rates{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;padding:8px 12px;font-size:0.7rem;color:var(--mb-muted);background:rgba(11,17,30,0.72);border-top:1px solid rgba(255,255,255,0.06);}',
+    /* Garden Panel */
+    '.mb-garden{margin-top:12px;padding:14px;border-radius:16px;background:linear-gradient(180deg,rgba(16,26,40,0.96),rgba(11,19,30,0.96));border:1px solid var(--mb-border);display:none;}',
+    '.mb-garden.show{display:block;animation:mbFadeIn .3s ease-out;}',
+    '@keyframes mbFadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}',
+    '.mb-ghead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}',
+    '.mb-ghead h3{font-family:Georgia,serif;color:var(--mb-gold);font-size:1.02rem;}',
+    '.mb-ghint{font-size:0.76rem;color:#b9e8d7;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 12px;border-radius:9px;background:rgba(139,224,192,0.08);border:1px dashed rgba(139,224,192,0.3);}',
+    '.mb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:10px;}',
+    '.mb-grid.single{grid-template-columns:minmax(220px,280px);justify-content:center;}',
+    '.mb-card{perspective:950px;height:218px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;}',
+    '.mb-card-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.68s cubic-bezier(.2,.85,.32,1.08);}',
+    '.mb-card.blooming .mb-card-in{animation:mbSwell .32s ease-out;}',
+    '@keyframes mbSwell{0%{transform:scale(1);}55%{transform:scale(1.07);}100%{transform:scale(1);}}',
+    '.mb-card.flipped .mb-card-in{transform:rotateY(180deg);}',
+    '.mb-card.flipped{cursor:default;}',
+    '.mb-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:11px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}',
+    '.mb-back{background:radial-gradient(circle at 50% 38%,#1d3548 0%,#111c2d 68%,#0b121e 100%);border:1.5px solid rgba(245,216,150,0.34);align-items:center;text-align:center;transition:transform .18s,border-color .18s;}',
+    '.mb-card:not(.flipped):hover .mb-back{transform:translateY(-3px);border-color:var(--mb-gold);}',
+    '.mb-slot{font-size:0.64rem;color:var(--mb-muted);letter-spacing:0.06em;text-transform:uppercase;align-self:flex-start;}',
+    '.mb-bud-stage{position:relative;width:96px;height:122px;display:grid;place-items:center;}',
+    '.mb-bud-halo{position:absolute;width:72px;height:72px;top:12px;border-radius:50%;filter:blur(11px);opacity:0.54;animation:mbHalo 2.4s ease-in-out infinite;}',
+    '@keyframes mbHalo{0%,100%{transform:scale(0.92);opacity:0.42;}50%{transform:scale(1.14);opacity:0.82;}}',
+    '.mb-bud-svg{width:86px;height:116px;position:relative;z-index:2;transform-origin:50% 92%;animation:mbSway 3.5s ease-in-out infinite;}',
+    '@keyframes mbSway{0%,100%{transform:rotate(-2deg);}50%{transform:rotate(2.2deg);}}',
+    '.mb-card:not(.flipped):hover .mb-bud-svg{animation:mbWiggle .42s ease-in-out infinite alternate;}',
+    '@keyframes mbWiggle{from{transform:rotate(-4deg) scale(1.04);}to{transform:rotate(4deg) scale(1.07);}}',
+    '.mb-cta{font-size:0.68rem;font-weight:700;color:var(--mb-gold);padding:3px 10px;border-radius:999px;background:rgba(245,216,150,0.12);border:1px solid rgba(245,216,150,0.3);}',
+    '.mb-back.hint-regular .mb-bud-halo{background:rgba(203,212,226,0.3);}',
+    '.mb-back.hint-common{border-color:rgba(125,226,184,0.5);box-shadow:0 0 12px rgba(125,226,184,0.18);}',
+    '.mb-back.hint-common .mb-bud-halo{background:rgba(125,226,184,0.54);}',
+    '.mb-back.hint-rare{border-color:rgba(102,190,255,0.65);box-shadow:0 0 16px rgba(102,190,255,0.28);}',
+    '.mb-back.hint-rare .mb-bud-halo{background:rgba(102,190,255,0.72);}',
+    '.mb-back.hint-ur{border-color:rgba(204,136,255,0.82);box-shadow:0 0 22px rgba(204,136,255,0.45);}',
+    '.mb-back.hint-ur .mb-bud-halo{background:rgba(204,136,255,0.88);}',
+    '.mb-back.hint-legend{border:2px solid #ffd875;box-shadow:0 0 26px rgba(255,211,105,0.8),inset 0 0 18px rgba(255,174,92,0.3);animation:mbLegPulse 1.3s ease-in-out infinite;}',
+    '.mb-back.hint-legend .mb-bud-halo{background:radial-gradient(circle,#fff2b2,#ffd369 50%,#cc88ff);opacity:0.92;}',
+    '.mb-back.hint-legend .mb-bud-svg{animation:mbLegTremble .85s ease-in-out infinite;}',
+    '.mb-back.hint-blind{border-color:rgba(139,224,192,0.38)!important;box-shadow:none!important;animation:none!important;}',
+    '.mb-back.hint-blind .mb-bud-halo{background:rgba(139,224,192,0.36)!important;}',
+    '.mb-back.hint-blind .mb-bud-svg{animation:mbSway 3.5s ease-in-out infinite!important;}',
+    '@keyframes mbLegPulse{0%,100%{box-shadow:0 0 20px rgba(255,211,105,0.72);}50%{box-shadow:0 0 34px rgba(255,226,138,1),0 0 50px rgba(204,136,255,0.52);}}',
+    '@keyframes mbLegTremble{0%,100%{transform:rotate(-2.5deg) scale(1.03);}50%{transform:rotate(2.5deg) scale(1.08);}}',
+    '.mb-front{transform:rotateY(180deg);background:#121b2e;border:1.5px solid rgba(255,255,255,0.16);}',
+    '.mb-front.c-reg{border-color:rgba(203,212,226,0.34);background:linear-gradient(160deg,#171e2d,#0f1420);}',
+    '.mb-front.c-com{border-color:rgba(125,226,184,0.55);background:linear-gradient(160deg,#122926,#0d1822);}',
+    '.mb-front.c-rare{border-color:rgba(102,190,255,0.72);background:linear-gradient(160deg,#122845,#0d1628);box-shadow:inset 0 0 20px rgba(102,190,255,0.18);}',
+    '.mb-front.c-ur{border-color:rgba(204,136,255,0.88);background:linear-gradient(160deg,#2b1947,#131329);box-shadow:0 0 18px rgba(204,136,255,0.32),inset 0 0 22px rgba(204,136,255,0.22);}',
+    '.mb-front.c-leg{border:2px solid #ffd875;background:linear-gradient(155deg,#423011 0%,#27193f 55%,#171326 100%);box-shadow:0 0 26px rgba(255,211,105,0.6),inset 0 0 28px rgba(255,211,105,0.28);}',
+    '.mb-flabel{font-size:0.66rem;color:var(--mb-gold);font-weight:700;margin-top:2px;}',
+    '.mb-cicon{font-size:34px;text-align:center;margin:2px 0;}',
+    '.mb-cname{font-family:Georgia,serif;font-size:0.84rem;font-weight:700;text-align:center;line-height:1.22;}',
+    '.mb-ccat{font-size:0.64rem;text-align:center;color:var(--mb-muted);margin-top:2px;}',
+    '.mb-clore{font-size:0.65rem;color:#ccd6eb;text-align:center;line-height:1.3;margin-top:3px;}',
+    '.mb-uptag{position:absolute;top:6px;right:6px;font-size:0.56rem;font-weight:800;padding:2px 5px;border-radius:4px;background:linear-gradient(90deg,#ff79ac,#ffc05c);color:#1c0c10;}',
+    '.mb-shake{animation:mbShake .4s cubic-bezier(.36,.07,.19,.97) both;}',
+    '@keyframes mbShake{10%,90%{transform:translate3d(-2px,1px,0);}20%,80%{transform:translate3d(4px,-2px,0);}30%,50%,70%{transform:translate3d(-4px,2px,0);}40%,60%{transform:translate3d(4px,-2px,0);}}',
+    /* Legend Overlay */
+    '#mb-leg-ov{position:fixed;inset:0;z-index:1050;background:radial-gradient(circle at 50% 46%,rgba(56,36,12,0.93),rgba(7,10,20,0.97));display:none;align-items:center;justify-content:center;flex-direction:column;padding:18px;cursor:pointer;}',
+    '#mb-leg-ov.active{display:flex;}',
+    '#mb-leg-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}',
+    '.mb-leg-txt{position:relative;z-index:2;text-align:center;margin-top:200px;}',
+    '.mb-leg-txt .t1{font-family:Georgia,serif;font-size:0.86rem;letter-spacing:0.15em;color:#ffe28a;text-transform:uppercase;}',
+    '.mb-leg-txt .t2{font-family:Georgia,serif;font-size:1.65rem;color:#fff7dc;text-shadow:0 0 24px rgba(255,211,105,0.95);margin:6px 0 3px;}',
+    '.mb-leg-txt .t3{font-size:0.84rem;color:#e2d4f8;}',
+    '.mb-leg-txt .t4{font-size:0.72rem;color:var(--mb-gold-dim);margin-top:12px;}',
+    /* Modal & Toast */
+    '.mb-mbg{position:fixed;inset:0;z-index:800;background:rgba(4,7,15,0.78);display:none;align-items:center;justify-content:center;padding:12px;}',
+    '.mb-mbg.open{display:flex;}',
+    '.mb-modal{width:100%;max-width:480px;max-height:82vh;overflow-y:auto;background:#121a2e;border:1px solid var(--mb-border);border-radius:16px;padding:16px;}',
+    '.mb-mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}',
+    '.mb-mhead h3{font-family:Georgia,serif;color:var(--mb-gold);font-size:1rem;}',
+    '.mb-mx{cursor:pointer;background:none;border:1px solid rgba(255,255,255,0.22);color:#fff;width:28px;height:28px;border-radius:50%;font-size:0.95rem;}',
+    '.mb-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;}',
+    '.mb-pack{cursor:pointer;padding:11px 8px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(245,216,150,0.28);color:var(--mb-text);text-align:center;}',
+    '.mb-pack:hover{background:rgba(245,216,150,0.16);}',
+    '.mb-copybox{margin-top:10px;padding:10px;border-radius:10px;background:rgba(6,10,19,0.92);border:1px solid rgba(139,224,192,0.4);display:none;}',
+    '.mb-copybox.show{display:block;}',
+    '.mb-copybox textarea{width:100%;height:110px;background:transparent;border:none;color:#d6f7ea;font-family:Consolas,monospace;font-size:0.74rem;resize:vertical;outline:none;}',
+    '.mb-toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%) translateY(18px);background:rgba(18,28,46,0.96);border:1px solid var(--mb-gold);color:var(--mb-gold);padding:8px 16px;border-radius:999px;font-size:0.78rem;font-weight:600;opacity:0;pointer-events:none;transition:all .22s;z-index:1200;white-space:nowrap;}',
+    '.mb-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}',
+    '@media(max-width:640px){.mb-hero{grid-template-columns:1fr;text-align:center;}.mb-arch{width:120px;height:138px;}.mb-pulls{width:100%;}.mb-pull-btn{flex:1;min-width:128px;}}'
+  ].join('\n');
 
-  .results-head {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 10px;
-  }
-  .results-head h3 { font-family: Georgia, serif; color: var(--gold); font-size: 1.18rem; }
-  .results-hint {
-    font-size: 0.82rem; color: #b9e8d7; margin-bottom: 16px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 14px; border-radius: 10px;
-    background: rgba(139, 224, 192, 0.08); border: 1px dashed rgba(139, 224, 192, 0.3);
-  }
-  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(194px, 1fr)); gap: 14px; }
-  .cards-grid.single-grid { grid-template-columns: minmax(260px, 340px); justify-content: center; }
+  var styleEl = document.createElement('style');
+  styleEl.textContent = CSS;
+  document.head.appendChild(styleEl);
 
-  /* Bud Card + Interactive Bloom Transition */
-  .g-card {
-    perspective: 1000px; height: 256px; cursor: pointer;
-    user-select: none; -webkit-tap-highlight-color: transparent;
-  }
-  .g-card-inner {
-    position: relative; width: 100%; height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 0.72s cubic-bezier(.2, .85, .32, 1.08);
-  }
-  .g-card.blooming .g-card-inner { animation: budSwell 0.34s ease-out; }
-  @keyframes budSwell {
-    0% { transform: scale(1); }
-    55% { transform: scale(1.08); }
-    100% { transform: scale(1); }
-  }
-  .g-card.flipped .g-card-inner { transform: rotateY(180deg); }
-  .g-card.flipped { cursor: default; }
-
-  .g-face {
-    position: absolute; inset: 0; backface-visibility: hidden;
-    border-radius: 16px; padding: 14px;
-    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
-  }
-
-  /* Unopened Flower Bud Face */
-  .g-back {
-    background: radial-gradient(circle at 50% 38%, #1d3548 0%, #111c2d 68%, #0b121e 100%);
-    border: 1.5px solid rgba(245, 216, 150, 0.34);
-    align-items: center; justify-content: space-between; text-align: center;
-    padding: 14px 12px 12px;
-    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-  }
-  .g-card:not(.flipped):hover .g-back {
-    transform: translateY(-4px);
-    border-color: var(--gold);
-  }
-  .g-card:not(.flipped):hover .bud-svg {
-    animation: budWiggle 0.45s ease-in-out infinite alternate;
-  }
-  @keyframes budWiggle {
-    from { transform: rotate(-4deg) scale(1.04); }
-    to { transform: rotate(4deg) scale(1.07); }
-  }
-  .bud-slot-no {
-    font-size: 0.68rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
-    align-self: flex-start;
-  }
-  .bud-stage {
-    position: relative; width: 112px; height: 142px;
-    display: grid; place-items: center;
-  }
-  .bud-halo {
-    position: absolute; width: 86px; height: 86px; top: 14px; border-radius: 50%;
-    filter: blur(12px); opacity: 0.52; pointer-events: none;
-    animation: haloBreathe 2.6s ease-in-out infinite;
-  }
-  @keyframes haloBreathe { 0%,100% { transform: scale(0.92); opacity: 0.42; } 50% { transform: scale(1.14); opacity: 0.8; } }
-  .bud-svg {
-    width: 100px; height: 136px; position: relative; z-index: 2;
-    transform-origin: 50% 92%;
-    animation: gentleSway 3.6s ease-in-out infinite;
-  }
-  @keyframes gentleSway {
-    0%,100% { transform: rotate(-2deg); }
-    50% { transform: rotate(2.2deg); }
-  }
-  .bud-cta {
-    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em;
-    color: var(--gold); padding: 4px 12px; border-radius: 999px;
-    background: rgba(245, 216, 150, 0.12); border: 1px solid rgba(245, 216, 150, 0.3);
-  }
-  .g-back.hint-regular .bud-halo { background: rgba(203, 212, 226, 0.3); }
-  .g-back.hint-common { border-color: rgba(125, 226, 184, 0.5); box-shadow: 0 0 14px rgba(125, 226, 184, 0.18); }
-  .g-back.hint-common .bud-halo { background: rgba(125, 226, 184, 0.52); }
-  .g-back.hint-rare { border-color: rgba(102, 190, 255, 0.65); box-shadow: 0 0 18px rgba(102, 190, 255, 0.28); }
-  .g-back.hint-rare .bud-halo { background: rgba(102, 190, 255, 0.7); }
-  .g-back.hint-ur { border-color: rgba(204, 136, 255, 0.82); box-shadow: 0 0 24px rgba(204, 136, 255, 0.45); }
-  .g-back.hint-ur .bud-halo { background: rgba(204, 136, 255, 0.88); }
-  .g-back.hint-legend {
-    border: 2px solid #ffd875;
-    box-shadow: 0 0 30px rgba(255, 211, 105, 0.8), inset 0 0 22px rgba(255, 174, 92, 0.3);
-    animation: legendCardPulse 1.3s ease-in-out infinite;
-  }
-  .g-back.hint-legend .bud-halo { background: radial-gradient(circle, #fff2b2, #ffd369 50%, #cc88ff); opacity: 0.92; }
-  .g-back.hint-legend .bud-svg { animation: legendTremble 0.85s ease-in-out infinite; }
-  .g-back.hint-blind { border-color: rgba(139, 224, 192, 0.38) !important; box-shadow: none !important; animation: none !important; }
-  .g-back.hint-blind .bud-halo { background: rgba(139, 224, 192, 0.36) !important; }
-  .g-back.hint-blind .bud-svg { animation: gentleSway 3.6s ease-in-out infinite !important; }
-  @keyframes legendCardPulse {
-    0%,100% { box-shadow: 0 0 24px rgba(255, 211, 105, 0.72); }
-    50% { box-shadow: 0 0 40px rgba(255, 226, 138, 1), 0 0 60px rgba(204, 136, 255, 0.55); }
-  }
-  @keyframes legendTremble {
-    0%,100% { transform: rotate(-2.5deg) scale(1.03); }
-    50% { transform: rotate(2.5deg) scale(1.09); }
-  }
-
-  /* Bloomed Reward Face */
-  .g-front { transform: rotateY(180deg); background: #121b2e; border: 1.5px solid rgba(255,255,255,0.16); }
-  .g-front.r-regular-card { border-color: rgba(203,212,226,0.34); background: linear-gradient(160deg, #171e2d, #0f1420); }
-  .g-front.r-common-card { border-color: rgba(125,226,184,0.55); background: linear-gradient(160deg, #122926, #0d1822); box-shadow: inset 0 0 20px rgba(125,226,184,0.14); }
-  .g-front.r-rare-card { border-color: rgba(102,190,255,0.72); background: linear-gradient(160deg, #122845, #0d1628); box-shadow: inset 0 0 24px rgba(102,190,255,0.2); }
-  .g-front.r-ur-card { border-color: rgba(204,136,255,0.88); background: linear-gradient(160deg, #2b1947, #131329); box-shadow: 0 0 22px rgba(204,136,255,0.36), inset 0 0 28px rgba(204,136,255,0.24); }
-  .g-front.r-legend-card {
-    border: 2px solid #ffd875;
-    background: linear-gradient(155deg, #423011 0%, #27193f 55%, #171326 100%);
-    box-shadow: 0 0 32px rgba(255,211,105,0.62), inset 0 0 36px rgba(255,211,105,0.3);
-  }
-  .flower-label { font-size: 0.72rem; color: var(--gold); font-weight: 700; margin-top: 3px; }
-  .card-icon { font-size: 42px; text-align: center; margin: 4px 0; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.48)); }
-  .card-name { font-family: Georgia, serif; font-size: 0.94rem; font-weight: 700; text-align: center; line-height: 1.25; }
-  .card-cat { font-size: 0.7rem; text-align: center; color: var(--text-muted); margin-top: 2px; }
-  .card-lore { font-size: 0.72rem; color: #ccd6eb; text-align: center; line-height: 1.36; margin-top: 5px; }
-  .up-tag {
-    position: absolute; top: 8px; right: 8px; font-size: 0.61rem; font-weight: 800;
-    padding: 2px 6px; border-radius: 5px; background: linear-gradient(90deg, #ff79ac, #ffc05c); color: #1c0c10;
-  }
-
-  /* Legend Grand Bloom Showcase Overlay */
-  #legend-overlay {
-    position: fixed; inset: 0; z-index: 1050;
-    background: radial-gradient(circle at 50% 48%, rgba(56, 36, 12, 0.92), rgba(7, 10, 20, 0.96));
-    display: none; align-items: center; justify-content: center; flex-direction: column;
-    padding: 24px; cursor: pointer;
-  }
-  #legend-overlay.active { display: flex; }
-  #legend-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .legend-banner-text {
-    position: relative; z-index: 2; text-align: center; margin-top: 230px;
-    animation: fadeUp .55s ease-out;
-  }
-  .legend-banner-text .l-tier {
-    font-family: Georgia, serif; font-size: 0.95rem; letter-spacing: 0.18em;
-    color: #ffe28a; text-transform: uppercase;
-  }
-  .legend-banner-text .l-name {
-    font-family: Georgia, serif; font-size: 2rem; color: #fff7dc;
-    text-shadow: 0 0 28px rgba(255, 211, 105, 0.95); margin: 8px 0 4px;
-  }
-  .legend-banner-text .l-sub { font-size: 0.9rem; color: #e2d4f8; }
-  .legend-banner-text .l-tap { font-size: 0.76rem; color: var(--gold-dim); margin-top: 16px; letter-spacing: 0.08em; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-
-  .shake { animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
-  @keyframes screenShake {
-    10%, 90% { transform: translate3d(-2px, 1px, 0); }
-    20%, 80% { transform: translate3d(4px, -2px, 0); }
-    30%, 50%, 70% { transform: translate3d(-5px, 2px, 0); }
-    40%, 60% { transform: translate3d(5px, -2px, 0); }
-  }
-
-  /* Modal */
-  .modal-bg {
-    position: fixed; inset: 0; z-index: 500;
-    background: rgba(4, 7, 15, 0.78); backdrop-filter: blur(6px);
-    display: none; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal-bg.open { display: flex; }
-  .modal {
-    width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto;
-    background: #121a2e; border: 1px solid var(--border-soft);
-    border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-  }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .modal-head h3 { font-family: Georgia, serif; color: var(--gold); }
-  .close-x { cursor: pointer; background: none; border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 1rem; }
-  .topup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .pack-btn {
-    cursor: pointer; padding: 14px 10px; border-radius: 12px;
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(245,216,150,0.28);
-    color: var(--text-main); text-align: center; transition: all .18s;
-  }
-  .pack-btn:hover { background: rgba(245,216,150,0.16); transform: translateY(-2px); }
-  .pack-pearls { font-size: 1.05rem; font-weight: 800; color: #fff0c2; }
-  .pack-price { font-size: 0.82rem; color: var(--gold); margin-top: 4px; font-weight: 700; }
-  .pack-tag { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
-  .history-list { display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; }
-  .hist-row {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.04);
-  }
-  .toast {
-    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: rgba(18, 28, 46, 0.96); border: 1px solid var(--gold); color: var(--gold);
-    padding: 10px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
-    opacity: 0; pointer-events: none; transition: all .25s; z-index: 1200;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  @media (max-width: 760px) {
-    .stage-hero { grid-template-columns: 1fr; text-align: center; padding: 20px 16px; }
-    .garden-wrap { height: 196px; }
-    .stone-arch { width: 168px; height: 188px; }
-    .pull-actions { width: 100%; }
-    .pull-btn { flex: 1; min-width: 140px; }
-  }
-</style>
-</head>
-<body>
-<canvas id="bg-canvas"></canvas>
-<canvas id="burst-canvas"></canvas>
-
-<div class="app" id="app-root">
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-emblem">🌸</div>
-      <div>
-        <h1>MEADOWFALL · VƯỜN BLOOMING</h1>
-        <p id="whale-status">Danh hiệu ví tiền: Đảng Cày Chay Trong Sáng</p>
-      </div>
-    </div>
-    <div class="wallet">
-      <div class="pill sun">☀️ <span id="seed-count">3,200</span> Hạt Nắng</div>
-      <div class="pill cny">💸 Đã nạp: ¥<span id="cny-spent">0</span></div>
-      <button class="btn-sm" id="btn-topup">+ Nạp ¥ (NDT)</button>
-      <button class="btn-sm farm" id="btn-farm">+320 Farm</button>
-      <button class="btn-sm" id="btn-history">📜 Sổ Hoa & Kho</button>
-      <button class="btn-sm" id="btn-sound">🔊 Âm thanh: Bật</button>
-    </div>
-  </header>
-
-  <div class="event-bar">
-    <span id="event-status-text">📅 <strong>Trạng thái mùa sự kiện:</strong> Đang trong đợt Event có <strong>Banner Limited (Hạn 6 ngày)</strong></span>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn-sm" id="btn-toggle-blind">👁️ Hào quang nụ: Hiện</button>
-      <button class="btn-sm" id="btn-toggle-limited">🔄 Giả lập: Event Không Có Limited</button>
-    </div>
-  </div>
-
-  <nav class="banner-tabs" id="banner-tabs"></nav>
-
-  <section class="stage">
-    <div class="stage-hero theme-night" id="stage-hero">
-      <div class="hero-info">
-        <span class="tab-badge badge-limited" id="hero-badge">BANNER LIMITED · CÒN 6 NGÀY</span>
-        <h2 id="hero-title">Dạ Khúc Mưa Đêm</h2>
-        <p class="hero-desc" id="hero-desc"></p>
-        <div class="featured-list" id="featured-list"></div>
-      </div>
-      <div class="garden-wrap">
-        <div class="stone-arch">
-          <div class="arch-glow"></div>
-          <div class="arch-flower" id="arch-icon">🪻</div>
-          <div class="arch-soil"></div>
-        </div>
-      </div>
-    </div>
-    <div class="stage-controls">
-      <div class="pity-box">
-        <span>Pity Hoa Hồng Vàng (0.5%): <strong id="pity-val">0 / 90</strong></span>
-        <span id="guarantee-wrap">Bảo hiểm Limited: <strong id="guarantee-val">50 / 50</strong></span>
-        <span>Tổng hạt đã gieo: <strong id="total-pulls">0</strong></span>
-      </div>
-      <div class="pull-actions">
-        <button class="pull-btn pull-1" id="btn-pull-1">
-          <span>🌱 Gieo 1 Hạt Nắng</span>
-          <small>☀️ 160 Hạt Nắng</small>
-        </button>
-        <button class="pull-btn pull-10" id="btn-pull-10">
-          <span>🌸 Gieo 10 Hạt Nở Rộ</span>
-          <small>☀️ 1,600 Hạt Nắng · Bảo hiểm Rare trở lên</small>
-        </button>
-      </div>
-    </div>
-    <div class="bloom-guide">
-      <span>🌼 <strong>Regular:</strong> Hoa Cúc Dại (58.0%)</span>
-      <span>🌿 <strong>Common:</strong> Hoa Linh Lan (28.0%)</span>
-      <span>💠 <strong>Rare:</strong> Hoa Lưu Ly (11.6% · Bảo hiểm 10 hạt)</span>
-      <span>🪻 <strong>Ultra Rare:</strong> Hoa Diên Vĩ (1.9%)</span>
-      <span>🌹 <strong>Legend:</strong> Hoa Hồng Vàng (0.5% · Soft Pity 74 · Hard Pity 90)</span>
-    </div>
-  </section>
-
-  <!-- Interactive Unopened Flower Garden -->
-  <section class="results-panel" id="results-panel">
-    <div class="results-head">
-      <h3 id="results-title">🌱 Luống Hoa Vừa Nảy Nụ</h3>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-sm" id="btn-bloom-all">✨ Nở Nhanh Các Nụ Còn Lại</button>
-        <button class="btn-sm farm" id="btn-copy-ai">📋 Copy Hoa Nở Dán Vào Chat AI</button>
-      </div>
-    </div>
-    <div class="results-hint">
-      <span>👆 <strong>Bấm trực tiếp vào từng nụ hoa chưa bung</strong> để làm hoa nở kèm hiệu ứng cánh hoa & âm thanh!</span>
-      <span id="bloom-progress">Đã nở: <strong>0 / 10</strong> bông</span>
-    </div>
-    <div class="cards-grid" id="cards-grid"></div>
-  </section>
-</div>
-
-<!-- Legend Golden Rose Grand Bloom Overlay -->
-<div id="legend-overlay" title="Chạm bất kỳ đâu để tiếp tục">
-  <canvas id="legend-canvas"></canvas>
-  <div class="legend-banner-text">
-    <div class="l-tier" id="l-tier">✦ HOA HỒNG VÀNG NỞ RỘ · LEGEND (0.5%) ✦</div>
-    <div class="l-name" id="l-name">Lễ Phục Tinh Hà Mưa Đêm</div>
-    <div class="l-sub" id="l-sub">Trang Phục Mộng Tưởng · UP LIMITED</div>
-    <div class="l-tap">(Chạm bất kỳ đâu để nhận hoa về vườn)</div>
-  </div>
-</div>
-
-<!-- Top-up Modal -->
-<div class="modal-bg" id="modal-topup">
-  <div class="modal">
-    <div class="modal-head">
-      <h3>💳 Cổng Nạp Hạt Nắng (Nhân Dân Tệ ¥)</h3>
-      <button class="close-x" data-close="modal-topup">×</button>
-    </div>
-    <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:14px;">
-      "Chủ đầu tư Meadowfall trân trọng từng tờ 648¥ của bạn với tỉ lệ Legend 0.5% & Ultra Rare 1.9%." — Chọn gói nạp Nhân dân tệ:
-    </p>
-    <div class="topup-grid" id="topup-grid"></div>
-  </div>
-</div>
-
-<!-- History Modal -->
-<div class="modal-bg" id="modal-history">
-  <div class="modal">
-    <div class="modal-head">
-      <h3>📜 Sổ Hoa Blooming & Kho Vật Phẩm</h3>
-      <button class="close-x" data-close="modal-history">×</button>
-    </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
-      <div style="font-size:0.82rem; color:var(--text-muted);" id="stats-summary"></div>
-      <button class="btn-sm" id="btn-reset-save" style="border-color:#ff7b7b; color:#ff9e9e;">↺ Reset Vườn</button>
-    </div>
-    <div class="history-list" id="history-list"></div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-(() => {
-  // === 1. 5-TIER FLOWER BLOOM META & BANNERS (Synced 100% with Meadowfall v8) ===
-  const BLOOM_META = {
-    'Regular':    { flower: 'Hoa Cúc Dại',   emoji: '🌼', budTop: '#eef2f9', budMid: '#a9b6c9', petalColor: '#dfe6f2', inner: '#fff8e0', hintClass: 'hint-regular' },
-    'Common':     { flower: 'Hoa Linh Lan',  emoji: '🌿', budTop: '#c4fae3', budMid: '#48b88c', petalColor: '#7de2b8', inner: '#ecfff7', hintClass: 'hint-common' },
-    'Rare':       { flower: 'Hoa Lưu Ly',    emoji: '💠', budTop: '#9fd8ff', budMid: '#4396e6', petalColor: '#66beff', inner: '#e0f4ff', hintClass: 'hint-rare' },
-    'Ultra Rare': { flower: 'Hoa Diên Vĩ',   emoji: '🪻', budTop: '#e7b8ff', budMid: '#9a4de6', petalColor: '#cc88ff', inner: '#f9e3ff', hintClass: 'hint-ur' },
-    'Legend':     { flower: 'Hoa Hồng Vàng', emoji: '🌹', budTop: '#fff3ba', budMid: '#f2a93b', petalColor: '#ffd369', inner: '#fffbe6', hintClass: 'hint-legend' }
+  // === 2. DATA (Synced 100% with Meadowfall v12 Story & OPW) ===
+  var BLOOM_META = {
+    'Regular':    { flower: 'Hoa Cúc Dại',   emoji: '🌼', budTop: '#eef2f9', budMid: '#a9b6c9', petalColor: '#dfe6f2', inner: '#fff8e0', hint: 'hint-regular', rCls: 'r-reg', cCls: 'c-reg' },
+    'Common':     { flower: 'Hoa Linh Lan',  emoji: '🌿', budTop: '#c4fae3', budMid: '#48b88c', petalColor: '#7de2b8', inner: '#ecfff7', hint: 'hint-common',  rCls: 'r-com', cCls: 'c-com' },
+    'Rare':       { flower: 'Hoa Lưu Ly',    emoji: '💠', budTop: '#9fd8ff', budMid: '#4396e6', petalColor: '#66beff', inner: '#e0f4ff', hint: 'hint-rare',    rCls: 'r-rare', cCls: 'c-rare' },
+    'Ultra Rare': { flower: 'Hoa Diên Vĩ',   emoji: '🪻', budTop: '#e7b8ff', budMid: '#9a4de6', petalColor: '#cc88ff', inner: '#f9e3ff', hint: 'hint-ur',      rCls: 'r-ur',  cCls: 'c-ur' },
+    'Legend':     { flower: 'Hoa Hồng Vàng', emoji: '🌹', budTop: '#fff3ba', budMid: '#f2a93b', petalColor: '#ffd369', inner: '#fffbe6', hint: 'hint-legend',  rCls: 'r-leg', cCls: 'c-leg' }
   };
 
-  const BANNERS = {
+  var BANNERS = {
     limited_night: {
-      id: 'limited_night', type: 'limited',
-      badge: 'BANNER LIMITED · CÒN 6 NGÀY',
-      name: 'Dạ Khúc Mưa Đêm',
+      id: 'limited_night', type: 'limited', name: 'Dạ Khúc Mưa Đêm', theme: 'theme-night', icon: '🪻',
       sub: 'UP Legend (0.5%): Lễ Phục Tinh Hà Mưa Đêm & Dù Mây Ngân Hà',
-      desc: 'Mở giới hạn đúng 6 ngày trong đợt sự kiện Phố Cổ Montclair. 5 bậc hoa cực gắt: 10 hạt bảo hiểm từ Rare trở lên, Ultra Rare chỉ 1.9% và Hoa Hồng Vàng Legend chỉ 0.5% (Soft Pity 74, Hard Pity 90, 50/50 lệch rate bảo hiểm 100% lần sau).',
-      theme: 'theme-night', icon: '🪻',
+      desc: 'Mở giới hạn 6 ngày theo sự kiện Phố Cổ Montclair. 5 bậc hoa cực gắt: 10 hạt bảo hiểm từ Rare+, Ultra Rare 1.9%, Hoa Hồng Vàng Legend 0.5% (Soft Pity 74, Hard Pity 90).',
       featuredLegend: [
-        { name: 'Lễ Phục Tinh Hà Mưa Đêm', cat: 'Trang Phục Mộng Tưởng · Limited', icon: '👗', lore: 'Ánh sao đêm lấp lánh quanh gấu váy mỗi khi bước dưới cơn mưa phùn.' },
+        { name: 'Lễ Phục Tinh Hà Mưa Đêm', cat: 'Trang Phục Mộng Tưởng · Limited', icon: '👗', lore: 'Ánh sao đêm lấp lánh quanh gấu váy dưới cơn mưa phùn.' },
         { name: 'Dù Mây Ngân Hà', cat: 'Phụ Kiện Bay · Limited', icon: '☂️', lore: 'Lướt qua vực mây không tốn thể lực, để lại vệt ánh lam.' }
       ],
       featuredUR: [
         { name: 'Khăn Choàng Đổi Diện Mạo Tím', cat: 'Trang Phục Mộng Tưởng', icon: '🧣', lore: 'Che giấu ngoại hình trong 5 phút — món tủ của giới đào lửa.' },
         { name: 'Ống Nhòm Sao Băng', cat: 'Phụ Kiện Thám Hiểm', icon: '🔭', lore: 'Soi rõ dấu chân ký ức và ngõ ngách ẩn sau lớp sương.' },
-        { name: 'Đèn Lồng Montclair', cat: 'Vũ Khí Pháp Sư', icon: '🏮', lore: 'Ánh đèn ấm giúp tăng độ chính xác cho Pháp Sư trong dungeon.' }
+        { name: 'Đèn Lồng Montclair', cat: 'Vũ Khí Pháp Sư', icon: '🏮', lore: 'Ánh đèn ấm tăng độ chính xác cho Pháp Sư trong dungeon.' }
       ]
     },
     limited_dawn: {
-      id: 'limited_dawn', type: 'limited',
-      badge: 'BANNER LIMITED · CÒN 6 NGÀY',
-      name: 'Bình Minh Tháp Cổ',
+      id: 'limited_dawn', type: 'limited', name: 'Bình Minh Tháp Cổ', theme: 'theme-dawn', icon: '🌹',
       sub: 'UP Legend (0.5%): Áo Choàng Hiệp Sĩ Hậu Kỷ & Trượng Ánh Sáng Bình Minh',
-      desc: 'Mở giới hạn đúng 6 ngày theo sự kiện Rừng Briarwood & Đỉnh Tuyết Silvercrest. 5 bậc hoa siêu hiếm: 10 hạt bảo hiểm Rare+, Ultra Rare 1.9% và Hoa Hồng Vàng Legend 0.5%.',
-      theme: 'theme-dawn', icon: '🌹',
+      desc: 'Mở giới hạn 6 ngày theo sự kiện Rừng Briarwood & Đỉnh Tuyết Silvercrest. 5 bậc hoa siêu hiếm: 10 hạt bảo hiểm Rare+, Ultra Rare 1.9%, Legend 0.5%.',
       featuredLegend: [
-        { name: 'Áo Choàng Hiệp Sĩ Hậu Kỷ', cat: 'Trang Phục Mộng Tưởng · Limited', icon: '🧥', lore: 'Vạt áo tỏa sắc bình minh, trấn tĩnh mọi cỗ máy dây cót.' },
-        { name: 'Trượng Ánh Sáng Bình Minh', cat: 'Vũ Khí Trị Liệu Sư · Limited', icon: '✨', lore: 'Mỗi luồng sáng từ đầu trượng dệt nên vòng trị liệu hồi phục cả tổ đội trong dungeon.' }
+        { name: 'Áo Choàng Hiệp Sĩ Hậu Kỷ', cat: 'Trang Phục Mộng Tưởng · Limited', icon: '🧥', lore: 'Vạt áo tỏa sắc bình minh, trấn tĩnh cỗ máy dây cót.' },
+        { name: 'Trượng Ánh Sáng Bình Minh', cat: 'Vũ Khí Trị Liệu Sư · Limited', icon: '✨', lore: 'Luồng sáng từ đầu trượng dệt vòng trị liệu hồi phục cả tổ đội.' }
       ],
       featuredUR: [
         { name: 'Kiếm Bạc Briarwood', cat: 'Vũ Khí Hiệp Sĩ', icon: '⚔️', lore: 'Lưỡi kiếm bạc khắc hoa tuyết giọt rèn từ rừng cổ.' },
@@ -613,52 +203,49 @@
       ]
     },
     standard: {
-      id: 'standard', type: 'standard',
-      badge: 'BANNER THƯỜNG · MỞ VĨNH VIỄN',
-      name: 'Kho Báu Windmere',
-      sub: 'Luôn mở quanh năm — kể cả đợt Event không có Banner Limited',
+      id: 'standard', type: 'standard', name: 'Kho Báu Windmere', theme: 'theme-std', icon: '🪷',
+      sub: 'Mở vĩnh viễn quanh năm — kể cả đợt Event không có Limited',
       desc: 'Luống hoa vĩnh viễn bên Tượng Hoa Chuông Xanh tại Thành Cảng Windmere, quy tụ Thú Cưỡi Bay, Trang Phục Mộng Tưởng cổ điển, Nội Thất Trang Viên và sách Phép thuật.',
-      theme: 'theme-std', icon: '🪷',
       featuredLegend: [
-        { name: 'Cừu Mây Hoàng Kim', cat: 'Thú Cưỡi Bay · Thường', icon: '🐑', lore: 'Bộ lông mềm như mây chiều, chở tối đa hai người bay qua tháp đồng hồ.' },
+        { name: 'Cừu Mây Hoàng Kim', cat: 'Thú Cưỡi Bay · Thường', icon: '🐑', lore: 'Bộ lông mềm như mây chiều, chở hai người bay qua tháp đồng hồ.' },
         { name: 'Lễ Phục Chuông Xanh Hoàng Gia', cat: 'Trang Phục Mộng Tưởng', icon: '👑', lore: 'Tiếng chuông đồng vang nhẹ theo từng bước chân trên đá cuội.' },
         { name: 'Pháp Trượng Khởi Nguyên', cat: 'Vũ Khí Huyền Thoại', icon: '🪄', lore: 'Di vật mang dấu ấn bản Demo đầu tiên của Meadowfall.' }
       ],
       featuredUR: [
         { name: 'Áo Choàng Bồ Công Anh Mạ Vàng', cat: 'Trang Phục Mộng Tưởng', icon: '🌼', lore: 'Lướt gió xa gấp đôi áo choàng thường, rải cánh hoa vàng.' },
         { name: 'Giày Chuông Đêm', cat: 'Trang Phục Mộng Tưởng', icon: '🥿', lore: 'Bước chân không gây tiếng động trên mái ngói cổ.' },
-        { name: 'Cáo Tuyết Silvercrest', cat: 'Thú Cưỡi Kỳ Ảo', icon: '🦊', lore: 'Chạy băng băng qua Đỉnh Tuyết Silvercrest mà không ngại tuyết dày.' },
+        { name: 'Cáo Tuyết Silvercrest', cat: 'Thú Cưỡi Kỳ Ảo', icon: '🦊', lore: 'Chạy băng băng qua Đỉnh Tuyết Silvercrest bất chấp tuyết dày.' },
         { name: 'Song Đao Bóng Đêm', cat: 'Vũ Khí Thích Khách', icon: '🗡️', lore: 'Hai lưỡi đoản đao phủ sương đêm dành cho Thích Khách.' }
       ]
     }
   };
 
-  const STANDARD_LEGEND = BANNERS.standard.featuredLegend;
-  const STANDARD_UR = BANNERS.standard.featuredUR;
-  const POOL_RARE = [
+  var STANDARD_LEGEND = BANNERS.standard.featuredLegend;
+  var STANDARD_UR = BANNERS.standard.featuredUR;
+  var POOL_RARE = [
     { name: 'Mũ Beret Lông Vũ', cat: 'Phụ Kiện Thời Trang', icon: '🎩', lore: 'Mốt mới nhất của giới lữ khách Thành Cảng Windmere.' },
     { name: 'Kính Gọng Vàng Cận Thị', cat: 'Phụ Kiện Thời Trang', icon: '👓', lore: 'Đeo vào nhìn hiền khô như bác sĩ thú y chăm chỉ.' },
     { name: 'Sách Phép Đánh Bóng Đồng Xu', cat: 'Phép Thuật', icon: '✨', lore: 'Biến xu đồng sáng chói như vàng ròng suốt 10 phút.' },
     { name: 'Sách Phép Nét Chữ Quý Tộc', cat: 'Phép Thuật', icon: '📜', lore: 'Chữ xấu cỡ nào cũng hóa nét bút vương giả đóng dấu sáp.' },
-    { name: 'Bếp Lò Gạch Đỏ Cổ', cat: 'Nội Thất Trang Viên', icon: '🧱', lore: 'Đặt tại Trang Viên giúp tăng 25% tỉ lệ nấu món đạt 3★ Tuyệt Phẩm.' },
+    { name: 'Bếp Lò Gạch Đỏ Cổ', cat: 'Nội Thất Trang Viên', icon: '🧱', lore: 'Đặt tại Trang Viên giúp tăng 25% tỉ lệ nấu món 3★.' },
     { name: 'Vòng Cổ Thông Ngữ Thú', cat: 'Phụ Kiện Thám Hiểm', icon: '🔔', lore: 'Hiểu trọn lời càu nhàu của chó mèo quanh đài phun nước.' }
   ];
-  const POOL_COMMON = [
+  var POOL_COMMON = [
     { name: 'Hạt Giống Oải Hương Đêm', cat: 'Hạt Giống Trang Viên', icon: '🌱', lore: 'Gieo trồng tại Trang Viên Riêng, nở hoa xanh biếc về đêm.' },
-    { name: 'Khăn Tay Thêu Hoa', cat: 'Phụ Kiện Thời Trang', icon: '🧻', lore: 'Vải lanh trắng mềm mại, thêu nhành hoa chuông xanh góc khăn.' },
-    { name: 'Đèn Bàn Gỗ Sồi', cat: 'Nội Thất Trang Viên', icon: '🛋️', lore: 'Tăng nhẹ điểm Tiện Nghi cho phòng đọc sách trong Trang Viên.' },
+    { name: 'Khăn Tay Thêu Hoa', cat: 'Phụ Kiện Thời Trang', icon: '🧻', lore: 'Vải lanh trắng mềm mại, thêu nhành hoa chuông xanh.' },
+    { name: 'Đèn Bàn Gỗ Sồi', cat: 'Nội Thất Trang Viên', icon: '🛋️', lore: 'Tăng nhẹ điểm Tiện Nghi cho phòng đọc sách Trang Viên.' },
     { name: 'Bình Tưới Đồng Cổ', cat: 'Dụng Cụ Canh Tác', icon: '🪴', lore: 'Tưới mượt luống ruộng, giữ ẩm đất lâu hơn.' },
     { name: 'Bột Làm Bánh Hảo Hạng', cat: 'Nguyên Liệu Nấu Ăn', icon: '🥐', lore: 'Xay mịn từ lúa mì nắng sớm Đồng Cỏ Dandelion.' },
     { name: 'Dây Ruy Băng Lụa', cat: 'Phụ Kiện May Mặc', icon: '🎀', lore: 'Dùng điểm xuyết mũ và áo choàng ở Phố Cổ Montclair.' }
   ];
-  const POOL_REGULAR = [
+  var POOL_REGULAR = [
     { name: 'Bột Nhuộm Mây Trắng', cat: 'Nguyên Liệu Nhuộm', icon: '🎨', lore: 'Nhuộm sắc trắng kem dịu mắt cho áo choàng.' },
     { name: 'Thuốc Hồi Ma Lực Nhỏ', cat: 'Tiêu Hao', icon: '🧪', lore: 'Vị bạc hà the mát, hồi nhẹ 35% Ma Lực.' },
     { name: 'Xu Phụ Kiện Bạc', cat: 'Tiền Tệ Phụ', icon: '🪙', lore: 'Dùng đổi cúc áo và chỉ màu tại Phố Thợ May.' },
     { name: 'Pháo Hoa Chuông Xanh', cat: 'Đạo Cụ Vui', icon: '🎆', lore: 'Bắn lên trời phát tiếng chuông vui tai giữa quảng trường.' },
     { name: 'Bánh Táo Nướng Ấm', cat: 'Ẩm Thực', icon: '🥧', lore: 'Hương quế ngọt lịm, chó hoang ngửi thấy là chạy theo ngay.' }
   ];
-  const TOPUP_PACKS = [
+  var TOPUP_PACKS = [
     { cny: 6, seeds: 60, label: 'Gói Mì Gói · 6¥' },
     { cny: 30, seeds: 300, label: 'Thẻ Tháng Nhỏ · 30¥' },
     { cny: 68, seeds: 680, label: 'Gói Chiến Lệnh · 68¥' },
@@ -667,24 +254,100 @@
     { cny: 648, seeds: 6480, label: 'Gói Huyền Thoại · 648¥' }
   ];
 
-  // === 2. STATE ===
-  const STORAGE_KEY = 'meadowfall_blooming_save_v8';
-  const defaultState = () => ({
-    seeds: 3200, cnySpent: 0, activeBanner: 'limited_night',
-    limitedOpen: true, blindMode: false,
-    pityLim: 0, pityStd: 0, guaranteeLim: false,
-    totalPulls: 0, soundOn: true, history: [], lastBatch: null
-  });
-  let state = defaultState();
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state = { ...defaultState(), ...JSON.parse(raw) };
-  } catch (e) {}
-  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+  // === 3. READ CONFIG FROM AI (window.MEADOWFALL_BLOOM) ===
+  var cfg = window.MEADOWFALL_BLOOM || {};
+  var state = {
+    seeds: typeof cfg.seeds === 'number' ? cfg.seeds : 3200,
+    cnySpent: typeof cfg.cnySpent === 'number' ? cfg.cnySpent : 0,
+    activeBanner: BANNERS[cfg.banner] ? cfg.banner : 'limited_night',
+    limitedOpen: cfg.limitedOpen !== false,
+    limitedDaysLeft: typeof cfg.limitedDaysLeft === 'number' ? cfg.limitedDaysLeft : 6,
+    pityLim: typeof cfg.pityLim === 'number' ? cfg.pityLim : 0,
+    pityStd: typeof cfg.pityStd === 'number' ? cfg.pityStd : 0,
+    guaranteeLim: !!cfg.guaranteeLim,
+    blindMode: !!cfg.blindMode,
+    soundOn: true,
+    totalPulls: 0,
+    lastBatch: null
+  };
+  if (!state.limitedOpen && BANNERS[state.activeBanner].type === 'limited') {
+    state.activeBanner = 'standard';
+  }
 
-  // === 3. 5-TIER PROCEDURAL WEB AUDIO SOUNDSCAPE ===
-  let audioCtx = null;
-  function ensureAudio() {
+  // === 4. BUILD DOM ===
+  root.innerHTML = [
+    '<canvas id="mb-burst-canvas"></canvas>',
+    '<div class="mb-wrap" id="mb-app">',
+    '  <div class="mb-top">',
+    '    <div class="mb-brand"><div class="mb-emblem">🌸</div><div><h1>MEADOWFALL · VƯỜN BLOOMING</h1><p id="mb-whale">Đảng Cày Chay Trong Sáng</p></div></div>',
+    '    <div class="mb-wallet">',
+    '      <div class="mb-pill sun">☀️ <span id="mb-seeds">0</span> Hạt Nắng</div>',
+    '      <div class="mb-pill cny">💸 ¥<span id="mb-cny">0</span></div>',
+    '      <button class="mb-btn" id="mb-btn-topup">+ Nạp ¥</button>',
+    '      <button class="mb-btn" id="mb-btn-sound">🔊 Tiếng: Bật</button>',
+    '    </div>',
+    '  </div>',
+    '  <div class="mb-evbar">',
+    '    <span id="mb-evtxt"></span>',
+    '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
+    '      <button class="mb-btn" id="mb-btn-blind">👁️ Hào quang nụ: Hiện</button>',
+    '      <button class="mb-btn" id="mb-btn-lim">🔄 Bật/Tắt Limited</button>',
+    '    </div>',
+    '  </div>',
+    '  <div class="mb-tabs" id="mb-tabs"></div>',
+    '  <div class="mb-stage">',
+    '    <div class="mb-hero theme-night" id="mb-hero">',
+    '      <div>',
+    '        <span class="mb-badge lim" id="mb-hbadge"></span>',
+    '        <h2 id="mb-htitle"></h2>',
+    '        <p class="mb-hero-desc" id="mb-hdesc"></p>',
+    '        <div class="mb-feat" id="mb-hfeat"></div>',
+    '      </div>',
+    '      <div class="mb-arch-wrap"><div class="mb-arch"><div class="mb-arch-glow"></div><div class="mb-arch-ico" id="mb-aico">🪻</div><div class="mb-arch-soil"></div></div></div>',
+    '    </div>',
+    '    <div class="mb-ctrl">',
+    '      <div class="mb-pity">',
+    '        <span>Pity Legend (0.5%): <strong id="mb-pity">0 / 90</strong></span>',
+    '        <span id="mb-gwrap">Bảo hiểm: <strong id="mb-gval">50/50</strong></span>',
+    '      </div>',
+    '      <div class="mb-pulls">',
+    '        <button class="mb-pull-btn p1" id="mb-p1"><span>🌱 Gieo 1 Hạt</span><small>☀️ 160 Hạt Nắng</small></button>',
+    '        <button class="mb-pull-btn p10" id="mb-p10"><span>🌸 Gieo 10 Hạt</span><small>☀️ 1,600 · Bảo hiểm Rare+</small></button>',
+    '      </div>',
+    '    </div>',
+    '    <div class="mb-rates">',
+    '      <span>🌼 Regular: 58%</span><span>🌿 Common: 28%</span><span>💠 Rare: 11.6% (10 hạt Rare+)</span><span>🪻 Ultra Rare: 1.9%</span><span>🌹 Legend: 0.5% (Pity 74/90)</span>',
+    '    </div>',
+    '  </div>',
+    '  <div class="mb-garden" id="mb-garden">',
+    '    <div class="mb-ghead">',
+    '      <h3 id="mb-gtitle">🌱 Luống Hoa Vừa Nảy Nụ</h3>',
+    '      <div style="display:flex;gap:6px;flex-wrap:wrap;">',
+    '        <button class="mb-btn" id="mb-btn-all">✨ Nở Nhanh Hết</button>',
+    '        <button class="mb-btn mint" id="mb-btn-copy">📋 Copy Kết Quả Dán Vào Chat</button>',
+    '      </div>',
+    '    </div>',
+    '    <div class="mb-ghint">',
+    '      <span>👆 <strong>Bấm trực tiếp vào từng nụ hoa</strong> để làm hoa bung nở kèm hiệu ứng & âm thanh!</span>',
+    '      <span id="mb-prog">Đã nở: <strong>0 / 0</strong></span>',
+    '    </div>',
+    '    <div class="mb-grid" id="mb-grid"></div>',
+    '    <div class="mb-copybox" id="mb-copybox">',
+    '      <div style="font-size:0.72rem;color:#9ff5d1;margin-bottom:4px;">📋 Chọn & Copy đoạn dưới đây dán vào khung chat để AI nhận đồ:</div>',
+    '      <textarea id="mb-copyta" readonly></textarea>',
+    '    </div>',
+    '  </div>',
+    '</div>',
+    '<div id="mb-leg-ov"><canvas id="mb-leg-cv"></canvas><div class="mb-leg-txt"><div class="t1">✦ HOA HỒNG VÀNG NỞ RỘ · LEGEND (0.5%) ✦</div><div class="t2" id="mb-lname"></div><div class="t3" id="mb-lsub"></div><div class="t4">(Chạm bất kỳ đâu để nhận hoa về vườn)</div></div></div>',
+    '<div class="mb-mbg" id="mb-mtopup"><div class="mb-modal"><div class="mb-mhead"><h3>💳 Nạp Hạt Nắng (Nhân Dân Tệ ¥)</h3><button class="mb-mx" id="mb-mclose">×</button></div><div class="mb-packs" id="mb-packs"></div></div></div>',
+    '<div class="mb-toast" id="mb-toast"></div>'
+  ].join('');
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // === 5. WEB AUDIO 5-TIER SOUNDSCAPE ===
+  var audioCtx = null;
+  function getCtx() {
     if (!state.soundOn) return null;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -692,303 +355,162 @@
       return audioCtx;
     } catch (e) { return null; }
   }
-
-  function playNote(freq, dur, type = 'sine', vol = 0.08, delay = 0, slideTo = null) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
+  function playNote(freq, dur, type, vol, delay, slideTo) {
+    var ctx = getCtx(); if (!ctx) return;
+    var now = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'sine';
     osc.frequency.setValueAtTime(freq, now);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur * 0.85);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.018);
+    gain.gain.linearRampToValueAtTime(vol || 0.08, now + 0.018);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     osc.connect(gain); gain.connect(ctx.destination);
     osc.start(now); osc.stop(now + dur + 0.04);
   }
-
-  function playNoisePop(dur = 0.09, vol = 0.04, delay = 0, hpFreq = 1800) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime + delay;
-    const len = Math.floor(ctx.sampleRate * dur);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(hpFreq, now);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(vol, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+  function playPop(dur, vol, delay, hpFreq) {
+    var ctx = getCtx(); if (!ctx) return;
+    var now = ctx.currentTime + (delay || 0);
+    var len = Math.floor(ctx.sampleRate * dur);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(hpFreq || 2200, now);
+    var gain = ctx.createGain(); gain.gain.setValueAtTime(vol || 0.04, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(flt); flt.connect(gain); gain.connect(ctx.destination);
     src.start(now);
   }
-
   function playSowSound(count) {
-    const notes = count === 10
-      ? [329.63, 392.00, 440.00, 523.25, 587.33, 659.25]
-      : [392.00, 523.25, 659.25];
-    notes.forEach((f, idx) => playNote(f, 0.34, 'triangle', 0.06, idx * 0.055));
-    playNoisePop(0.11, 0.03, 0.02, 2400);
+    var ns = count === 10 ? [329.63, 392, 440, 523.25, 587.33, 659.25] : [392, 523.25, 659.25];
+    ns.forEach(function (f, i) { playNote(f, 0.3, 'triangle', 0.06, i * 0.05); });
+    playPop(0.1, 0.03, 0.02, 2400);
   }
-
-  function playHoverTick() {
-    playNote(880, 0.08, 'sine', 0.022, 0, 1020);
-  }
-
-  function playBloomTierSound(rarity) {
-    playNoisePop(0.12, 0.045, 0, rarity === 'Legend' ? 3200 : 2200);
-    if (rarity === 'Regular') {
-      // Soft single daisy leaf tap
-      playNote(440.00, 0.20, 'sine', 0.055, 0.01, 493.88);
-    } else if (rarity === 'Common') {
-      // Crisp lily-of-the-valley 2-note chime
-      playNote(523.25, 0.26, 'triangle', 0.068, 0.01);
-      playNote(659.25, 0.34, 'sine', 0.058, 0.065);
-    } else if (rarity === 'Rare') {
-      // Bright crystalline sky-blue 4-note chord
-      [587.33, 739.99, 880.00, 1174.66].forEach((f, i) => playNote(f, 0.5, 'sine', 0.075, 0.01 + i * 0.055));
-    } else if (rarity === 'Ultra Rare') {
-      // Lush violet iris 6-note harp arpeggio
-      [440.00, 554.37, 659.25, 880.00, 1108.73, 1318.51].forEach((f, i) => {
-        playNote(f, 0.72, 'triangle', 0.088, 0.01 + i * 0.055);
+  function playBloomSound(r) {
+    playPop(0.11, 0.045, 0, r === 'Legend' ? 3200 : 2200);
+    if (r === 'Regular') {
+      playNote(440, 0.2, 'sine', 0.055, 0.01, 493.88);
+    } else if (r === 'Common') {
+      playNote(523.25, 0.25, 'triangle', 0.068, 0.01);
+      playNote(659.25, 0.32, 'sine', 0.058, 0.06);
+    } else if (r === 'Rare') {
+      [587.33, 739.99, 880, 1174.66].forEach(function (f, i) { playNote(f, 0.48, 'sine', 0.075, 0.01 + i * 0.05); });
+    } else if (r === 'Ultra Rare') {
+      [440, 554.37, 659.25, 880, 1108.73, 1318.51].forEach(function (f, i) { playNote(f, 0.7, 'triangle', 0.088, 0.01 + i * 0.055); });
+      playNote(220, 0.9, 'sine', 0.06, 0.02);
+    } else if (r === 'Legend') {
+      playNote(261.63, 1.35, 'triangle', 0.095, 0);
+      playNote(392, 1.35, 'sine', 0.072, 0.04);
+      [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093].forEach(function (f, i) {
+        playNote(f, 1.05, 'triangle', 0.096, 0.05 + i * 0.06);
       });
-      playNote(220.00, 0.92, 'sine', 0.062, 0.02);
-    } else if (rarity === 'Legend') {
-      // Dramatic Golden Rose full harp & bell fanfare!
-      playNote(261.63, 1.4, 'triangle', 0.095, 0);
-      playNote(392.00, 1.4, 'sine', 0.072, 0.04);
-      [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00].forEach((f, i) => {
-        playNote(f, 1.08, 'triangle', 0.096, 0.05 + i * 0.065);
-        playNote(f * 1.003, 0.96, 'sine', 0.046, 0.07 + i * 0.065);
-      });
-      playNoisePop(0.35, 0.06, 0.12, 3600);
+      playPop(0.32, 0.06, 0.12, 3600);
     }
   }
 
-  // === 4. COORDINATE-ORIGIN INTERACTIVE PETAL BURST ENGINE ===
-  const burstCanvas = document.getElementById('burst-canvas');
-  const burstCtx = burstCanvas.getContext('2d');
-  let particles = [];
-  let shockwaves = [];
+  // === 6. PETAL BURST CANVAS ===
+  var bCanvas = $('mb-burst-canvas');
+  var bCtx = bCanvas.getContext('2d');
+  var parts = [], waves = [];
+  function resizeB() { bCanvas.width = window.innerWidth; bCanvas.height = window.innerHeight; }
+  window.addEventListener('resize', resizeB); resizeB();
 
-  function resizeBurst() { burstCanvas.width = window.innerWidth; burstCanvas.height = window.innerHeight; }
-  window.addEventListener('resize', resizeBurst);
-  resizeBurst();
-
-  function spawnPetalBurst(cx, cy, rarity) {
-    const m = BLOOM_META[rarity];
-    const pCount = rarity === 'Legend' ? 92 : rarity === 'Ultra Rare' ? 52 : rarity === 'Rare' ? 30 : rarity === 'Common' ? 20 : 12;
-    const speedMax = rarity === 'Legend' ? 12.5 : rarity === 'Ultra Rare' ? 8.8 : rarity === 'Rare' ? 6.5 : 4.8;
-
-    shockwaves.push({
-      x: cx, y: cy, r: 8,
-      maxR: rarity === 'Legend' ? 270 : rarity === 'Ultra Rare' ? 185 : rarity === 'Rare' ? 130 : 95,
-      color: m.petalColor, alpha: 0.95, width: rarity === 'Legend' ? 5 : rarity === 'Ultra Rare' ? 3.5 : 2.5
-    });
-    if (rarity === 'Ultra Rare' || rarity === 'Legend') {
-      shockwaves.push({
-        x: cx, y: cy, r: 2, maxR: rarity === 'Legend' ? 390 : 240,
-        color: '#fff7d6', alpha: 0.78, width: 2
-      });
-    }
-
-    for (let i = 0; i < pCount; i++) {
-      const ang = (Math.PI * 2 * i) / pCount + (Math.random() - 0.5) * 0.35;
-      const spd = 1.8 + Math.random() * speedMax;
-      const isSpark = i % 3 === 0;
-      particles.push({
-        x: cx, y: cy,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - (rarity === 'Legend' ? 1.8 : 0.8),
-        size: isSpark ? (2 + Math.random() * 3) : (5.5 + Math.random() * 7),
-        rot: Math.random() * Math.PI * 2,
-        drot: (Math.random() - 0.5) * 0.22,
-        life: 1,
-        decay: rarity === 'Legend' ? (0.011 + Math.random() * 0.008) : (0.018 + Math.random() * 0.012),
-        color: (rarity === 'Legend' && Math.random() < 0.28) ? '#e5b8ff' : (Math.random() < 0.3 ? m.inner : m.petalColor),
-        isSpark
+  function spawnBurst(cx, cy, r) {
+    var m = BLOOM_META[r];
+    var cnt = r === 'Legend' ? 86 : r === 'Ultra Rare' ? 48 : r === 'Rare' ? 28 : r === 'Common' ? 18 : 11;
+    var spdMax = r === 'Legend' ? 11.5 : r === 'Ultra Rare' ? 8.2 : r === 'Rare' ? 6.0 : 4.4;
+    waves.push({ x: cx, y: cy, r: 8, maxR: r === 'Legend' ? 250 : r === 'Ultra Rare' ? 170 : 115, c: m.petalColor, a: 0.95, w: r === 'Legend' ? 5 : 2.8 });
+    for (var i = 0; i < cnt; i++) {
+      var ang = (Math.PI * 2 * i) / cnt + (Math.random() - 0.5) * 0.35;
+      var sp = 1.6 + Math.random() * spdMax;
+      parts.push({
+        x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - (r === 'Legend' ? 1.6 : 0.7),
+        s: (i % 3 === 0) ? (2 + Math.random() * 2.8) : (5 + Math.random() * 6.5),
+        rot: Math.random() * Math.PI * 2, dr: (Math.random() - 0.5) * 0.22,
+        life: 1, dc: r === 'Legend' ? 0.013 : 0.02,
+        c: (r === 'Legend' && Math.random() < 0.26) ? '#e5b8ff' : (Math.random() < 0.3 ? m.inner : m.petalColor),
+        spark: i % 3 === 0
       });
     }
   }
-
-  function animateBurstLoop() {
-    burstCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
-
-    for (let i = shockwaves.length - 1; i >= 0; i--) {
-      const sw = shockwaves[i];
-      sw.r += (sw.maxR - sw.r) * 0.14 + 2;
-      sw.alpha *= 0.88;
-      burstCtx.save();
-      burstCtx.strokeStyle = sw.color;
-      burstCtx.globalAlpha = Math.max(0, sw.alpha);
-      burstCtx.lineWidth = sw.width;
-      burstCtx.beginPath();
-      burstCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-      burstCtx.stroke();
-      burstCtx.restore();
-      if (sw.alpha < 0.02 || sw.r >= sw.maxR) shockwaves.splice(i, 1);
+  function burstTick() {
+    bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+    for (var i = waves.length - 1; i >= 0; i--) {
+      var w = waves[i]; w.r += (w.maxR - w.r) * 0.14 + 2; w.a *= 0.88;
+      bCtx.save(); bCtx.strokeStyle = w.c; bCtx.globalAlpha = Math.max(0, w.a); bCtx.lineWidth = w.w;
+      bCtx.beginPath(); bCtx.arc(w.x, w.y, w.r, 0, Math.PI * 2); bCtx.stroke(); bCtx.restore();
+      if (w.a < 0.02 || w.r >= w.maxR) waves.splice(i, 1);
     }
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx; p.y += p.vy;
-      p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.09;
-      p.rot += p.drot; p.life -= p.decay;
-      if (p.life <= 0) { particles.splice(i, 1); continue; }
-
-      burstCtx.save();
-      burstCtx.translate(p.x, p.y);
-      burstCtx.rotate(p.rot);
-      burstCtx.globalAlpha = Math.min(1, p.life * 1.4);
-      burstCtx.fillStyle = p.color;
-      burstCtx.shadowColor = p.color;
-      burstCtx.shadowBlur = p.isSpark ? 8 : 5;
-      if (p.isSpark) {
-        burstCtx.beginPath(); burstCtx.arc(0, 0, p.size, 0, Math.PI * 2); burstCtx.fill();
-      } else {
-        burstCtx.beginPath();
-        burstCtx.moveTo(0, -p.size);
-        burstCtx.quadraticCurveTo(p.size * 0.72, 0, 0, p.size);
-        burstCtx.quadraticCurveTo(-p.size * 0.72, 0, 0, -p.size);
-        burstCtx.fill();
-      }
-      burstCtx.restore();
+    for (var j = parts.length - 1; j >= 0; j--) {
+      var p = parts[j]; p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.09; p.rot += p.dr; p.life -= p.dc;
+      if (p.life <= 0) { parts.splice(j, 1); continue; }
+      bCtx.save(); bCtx.translate(p.x, p.y); bCtx.rotate(p.rot); bCtx.globalAlpha = Math.min(1, p.life * 1.4);
+      bCtx.fillStyle = p.c; bCtx.shadowColor = p.c; bCtx.shadowBlur = 6;
+      if (p.spark) { bCtx.beginPath(); bCtx.arc(0, 0, p.s, 0, Math.PI * 2); bCtx.fill(); }
+      else { bCtx.beginPath(); bCtx.moveTo(0, -p.s); bCtx.quadraticCurveTo(p.s * 0.72, 0, 0, p.s); bCtx.quadraticCurveTo(-p.s * 0.72, 0, 0, -p.s); bCtx.fill(); }
+      bCtx.restore();
     }
-    requestAnimationFrame(animateBurstLoop);
+    requestAnimationFrame(burstTick);
   }
-  animateBurstLoop();
+  burstTick();
 
-  // === 5. LEGEND GOLDEN ROSE GRAND BLOOM OVERLAY ===
-  const legendOverlay = document.getElementById('legend-overlay');
-  const legendCanvas = document.getElementById('legend-canvas');
-  const legendCtx = legendCanvas.getContext('2d');
-  let legendAnimId = null;
-
-  function closeLegendOverlay() {
-    if (legendAnimId) cancelAnimationFrame(legendAnimId);
-    legendAnimId = null;
-    legendOverlay.classList.remove('active');
-  }
-  legendOverlay.addEventListener('click', closeLegendOverlay);
-
-  function showLegendGrandBloom(item) {
-    document.getElementById('l-tier').textContent = '✦ HOA HỒNG VÀNG NỞ RỘ · LEGEND (0.5%) ✦';
-    document.getElementById('l-name').textContent = `${item.icon} ${item.name}`;
-    document.getElementById('l-sub').textContent = `${item.cat}${item.isUp ? ' · TRÚNG UP LIMITED!' : ''}`;
-    legendOverlay.classList.add('active');
-    legendCanvas.width = window.innerWidth;
-    legendCanvas.height = window.innerHeight;
-    const W = legendCanvas.width, H = legendCanvas.height;
-    const cx = W / 2, cy = H * 0.37;
-    const start = performance.now();
-    const embers = Array.from({ length: 70 }, () => ({
-      x: cx + (Math.random() - 0.5) * 320,
-      y: cy + (Math.random() - 0.5) * 240,
-      vx: (Math.random() - 0.5) * 1.4,
-      vy: -0.6 - Math.random() * 1.8,
-      s: 3 + Math.random() * 5,
-      rot: Math.random() * Math.PI * 2,
-      color: Math.random() < 0.35 ? '#f0c4ff' : '#ffd875'
-    }));
-
-    function drawRose(now) {
-      const t = now - start;
-      const open = Math.min(1, t / 900);
-      const ease = 1 - Math.pow(1 - open, 3);
-      legendCtx.clearRect(0, 0, W, H);
-
-      const halo = legendCtx.createRadialGradient(cx, cy, 8, cx, cy, 210 * ease + 20);
-      halo.addColorStop(0, 'rgba(255, 245, 200, 0.9)');
-      halo.addColorStop(0.35, 'rgba(255, 204, 88, 0.52)');
-      halo.addColorStop(0.7, 'rgba(196, 128, 255, 0.22)');
-      halo.addColorStop(1, 'transparent');
-      legendCtx.fillStyle = halo;
-      legendCtx.beginPath(); legendCtx.arc(cx, cy, 230, 0, Math.PI * 2); legendCtx.fill();
-
-      const layers = [
-        { count: 12, len: 108, wid: 42, c1: '#fff2ba', c2: '#f29f38', speed: 0.00035 },
-        { count: 8,  len: 76,  wid: 32, c1: '#fff8db', c2: '#ffd05c', speed: -0.00045 },
-        { count: 6,  len: 46,  wid: 22, c1: '#ffffff', c2: '#ffe494', speed: 0.0006 }
-      ];
-      layers.forEach((ly, li) => {
-        const lEase = Math.max(0, Math.min(1, (t - li * 110) / 700));
-        if (lEase <= 0) return;
-        const pLen = ly.len * (0.3 + 0.7 * (1 - Math.pow(1 - lEase, 3)));
-        const pWid = ly.wid * (0.35 + 0.65 * lEase);
-        legendCtx.save();
-        legendCtx.translate(cx, cy);
-        legendCtx.rotate(t * ly.speed);
-        for (let i = 0; i < ly.count; i++) {
-          legendCtx.save();
-          legendCtx.rotate((Math.PI * 2 / ly.count) * i);
-          legendCtx.beginPath();
-          legendCtx.moveTo(0, 0);
-          legendCtx.quadraticCurveTo(pWid, -pLen * 0.55, 0, -pLen);
-          legendCtx.quadraticCurveTo(-pWid, -pLen * 0.55, 0, 0);
-          const g = legendCtx.createLinearGradient(0, 0, 0, -pLen);
-          g.addColorStop(0, ly.c1); g.addColorStop(1, ly.c2);
-          legendCtx.fillStyle = g;
-          legendCtx.shadowColor = '#ffd369'; legendCtx.shadowBlur = 16;
-          legendCtx.fill();
-          legendCtx.restore();
+  // === 7. LEGEND GOLDEN ROSE GRAND OVERLAY ===
+  var legOv = $('mb-leg-ov'), legCv = $('mb-leg-cv'), legCtx = legCv.getContext('2d'), legId = null;
+  function closeLeg() { if (legId) cancelAnimationFrame(legId); legId = null; legOv.classList.remove('active'); }
+  legOv.onclick = closeLeg;
+  function showLegendOverlay(item) {
+    $('mb-lname').textContent = item.icon + ' ' + item.name;
+    $('mb-lsub').textContent = item.cat + (item.isUp ? ' · TRÚNG UP LIMITED!' : '');
+    legOv.classList.add('active');
+    legCv.width = window.innerWidth; legCv.height = window.innerHeight;
+    var W = legCv.width, H = legCv.height, cx = W / 2, cy = H * 0.36, t0 = performance.now();
+    function draw(now) {
+      var t = now - t0, open = Math.min(1, t / 850), ease = 1 - Math.pow(1 - open, 3);
+      legCtx.clearRect(0, 0, W, H);
+      var halo = legCtx.createRadialGradient(cx, cy, 8, cx, cy, 190 * ease + 20);
+      halo.addColorStop(0, 'rgba(255,245,200,0.9)'); halo.addColorStop(0.4, 'rgba(255,204,88,0.5)'); halo.addColorStop(1, 'transparent');
+      legCtx.fillStyle = halo; legCtx.beginPath(); legCtx.arc(cx, cy, 210, 0, Math.PI * 2); legCtx.fill();
+      [{ n: 12, l: 96, w: 38, c1: '#fff2ba', c2: '#f29f38', s: 0.00035 }, { n: 8, l: 68, w: 28, c1: '#fff8db', c2: '#ffd05c', s: -0.00045 }, { n: 6, l: 42, w: 20, c1: '#ffffff', c2: '#ffe494', s: 0.0006 }].forEach(function (ly, li) {
+        var le = Math.max(0, Math.min(1, (t - li * 100) / 680)); if (le <= 0) return;
+        var pL = ly.l * (0.3 + 0.7 * (1 - Math.pow(1 - le, 3))), pW = ly.w * (0.35 + 0.65 * le);
+        legCtx.save(); legCtx.translate(cx, cy); legCtx.rotate(t * ly.s);
+        for (var i = 0; i < ly.n; i++) {
+          legCtx.save(); legCtx.rotate((Math.PI * 2 / ly.n) * i);
+          legCtx.beginPath(); legCtx.moveTo(0, 0); legCtx.quadraticCurveTo(pW, -pL * 0.55, 0, -pL); legCtx.quadraticCurveTo(-pW, -pL * 0.55, 0, 0);
+          var g = legCtx.createLinearGradient(0, 0, 0, -pL); g.addColorStop(0, ly.c1); g.addColorStop(1, ly.c2);
+          legCtx.fillStyle = g; legCtx.shadowColor = '#ffd369'; legCtx.shadowBlur = 14; legCtx.fill(); legCtx.restore();
         }
-        legendCtx.restore();
+        legCtx.restore();
       });
-
-      embers.forEach(e => {
-        e.x += e.vx; e.y += e.vy; e.rot += 0.04;
-        if (e.y < cy - 220) { e.y = cy + 180; e.x = cx + (Math.random() - 0.5) * 320; }
-        legendCtx.save();
-        legendCtx.translate(e.x, e.y); legendCtx.rotate(e.rot);
-        legendCtx.fillStyle = e.color; legendCtx.globalAlpha = 0.8;
-        legendCtx.beginPath(); legendCtx.ellipse(0, 0, e.s, e.s * 0.45, 0, 0, Math.PI * 2); legendCtx.fill();
-        legendCtx.restore();
-      });
-
-      if (legendOverlay.classList.contains('active')) legendAnimId = requestAnimationFrame(drawRose);
+      if (legOv.classList.contains('active')) legId = requestAnimationFrame(draw);
     }
-    legendAnimId = requestAnimationFrame(drawRose);
+    legId = requestAnimationFrame(draw);
   }
 
-  // === 6. 5-TIER LOW-RATE GACHA ENGINE ===
-  // Regular 58.0% | Common 28.0% | Rare 11.6% (10-pull guarantees Rare+) | Ultra Rare 1.9% | Legend 0.5% (Soft 74, Hard 90)
-  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-  const RARITY_RANK = { 'Regular': 0, 'Common': 1, 'Rare': 2, 'Ultra Rare': 3, 'Legend': 4 };
+  // === 8. 5-TIER ROLL LOGIC ===
+  var RANK = { 'Regular': 0, 'Common': 1, 'Rare': 2, 'Ultra Rare': 3, 'Legend': 4 };
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function rollOne(banner, forceRarePlus) {
+    var isLim = banner.type === 'limited';
+    var pity = (isLim ? state.pityLim : state.pityStd) + 1;
+    var legRate = 0.005;
+    if (pity >= 74) legRate = Math.min(1, 0.005 + (pity - 73) * 0.06);
+    if (pity >= 90) legRate = 1.0;
+    var r = Math.random(), rarity = 'Regular';
+    if (r < legRate) rarity = 'Legend';
+    else if (r < legRate + 0.019) rarity = 'Ultra Rare';
+    else if (forceRarePlus || r < legRate + 0.019 + 0.116) rarity = 'Rare';
+    else if (r < legRate + 0.019 + 0.116 + 0.280) rarity = 'Common';
 
-  function rollOne(banner, forceRarePlus = false) {
-    const isLim = banner.type === 'limited';
-    let pity = isLim ? state.pityLim + 1 : state.pityStd + 1;
-    let legendRate = 0.005; // 0.5% brutal base rate!
-    if (pity >= 74) legendRate = Math.min(1, 0.005 + (pity - 73) * 0.06);
-    if (pity >= 90) legendRate = 1.0;
-
-    const urRate = 0.019; // 1.9% Ultra Rare!
-    const rareRate = 0.116; // 11.6% Rare
-    const commonRate = 0.280; // 28.0% Common
-
-    const r = Math.random();
-    let rarity = 'Regular';
-    if (r < legendRate) rarity = 'Legend';
-    else if (r < legendRate + urRate) rarity = 'Ultra Rare';
-    else if (forceRarePlus || r < legendRate + urRate + rareRate) rarity = 'Rare';
-    else if (r < legendRate + urRate + rareRate + commonRate) rarity = 'Common';
-
-    let item, isUp = false;
+    var item, isUp = false;
     if (rarity === 'Legend') {
       if (isLim) {
         state.pityLim = 0;
-        const win5050 = state.guaranteeLim || Math.random() < 0.5;
-        if (win5050) { item = pick(banner.featuredLegend); isUp = true; state.guaranteeLim = false; }
+        var win = state.guaranteeLim || Math.random() < 0.5;
+        if (win) { item = pick(banner.featuredLegend); isUp = true; state.guaranteeLim = false; }
         else { item = pick(STANDARD_LEGEND); state.guaranteeLim = true; }
-      } else {
-        state.pityStd = 0; item = pick(STANDARD_LEGEND);
-      }
+      } else { state.pityStd = 0; item = pick(STANDARD_LEGEND); }
     } else {
       if (isLim) state.pityLim = pity; else state.pityStd = pity;
       if (rarity === 'Ultra Rare') {
@@ -998,392 +520,233 @@
       else if (rarity === 'Common') item = pick(POOL_COMMON);
       else item = pick(POOL_REGULAR);
     }
-
     state.totalPulls += 1;
-    const rec = { ...item, rarity, flowerName: BLOOM_META[rarity].flower, flowerEmoji: BLOOM_META[rarity].emoji, isUp, bannerName: banner.name, pullNo: state.totalPulls };
-    state.history.unshift(rec);
-    if (state.history.length > 200) state.history.pop();
-    return rec;
+    return {
+      name: item.name, cat: item.cat, icon: item.icon, lore: item.lore,
+      rarity: rarity, flowerName: BLOOM_META[rarity].flower, flowerEmoji: BLOOM_META[rarity].emoji,
+      isUp: isUp, bannerName: banner.name
+    };
   }
 
-  function buildBudSVG(rarity, blind) {
-    const m = BLOOM_META[rarity];
-    const top = blind ? '#d7f4e8' : m.budTop;
-    const mid = blind ? '#5ab093' : m.budMid;
-    const id = 'g' + Math.random().toString(36).slice(2, 8);
-    return `
-      <svg class="bud-svg" viewBox="0 0 100 136" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${top}"/>
-            <stop offset="100%" stop-color="${mid}"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="50" cy="126" rx="34" ry="7" fill="#233b35" stroke="#5cc49c" stroke-opacity="0.4"/>
-        <path d="M50 124 Q46 95 50 66" stroke="#60c496" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M48 104 Q28 96 25 84 Q40 86 49 98 Z" fill="#4eb085"/>
-        <path d="M50 96 Q72 88 76 76 Q60 79 50 91 Z" fill="#5ec296"/>
-        <path d="M36 68 Q50 80 64 68 Q56 60 50 66 Q44 60 36 68 Z" fill="#469e76"/>
-        <path d="M50 22 C66 36, 68 58, 50 70 C32 58, 34 36, 50 22 Z" fill="url(#${id})"/>
-        <path d="M50 26 C59 40, 58 58, 50 68 C42 58, 41 40, 50 26 Z" fill="#ffffff" fill-opacity="0.28"/>
-        <path d="M50 22 C44 38, 44 54, 50 68" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2" fill="none"/>
-      </svg>
-    `;
-  }
-
-  let currentCards = [];
-  let bloomedCount = 0;
-
-  function updateBloomProgress() {
-    const total = currentCards.length;
-    document.getElementById('bloom-progress').innerHTML = `Đã nở: <strong>${bloomedCount} / ${total}</strong> bông`;
-    if (bloomedCount === total && total > 0) {
-      document.getElementById('results-title').textContent = `🌸 Toàn Bộ Luống Hoa Đã Bung Nở (${total} bông)`;
-    }
-  }
-
-  function bloomSingleCard(cardEl, item, showGrandOverlay = true) {
-    if (cardEl.classList.contains('flipped')) return;
-    cardEl.classList.add('blooming');
-    const rect = cardEl.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-
-    playBloomTierSound(item.rarity);
-    spawnPetalBurst(cx, cy, item.rarity);
-
-    if (item.rarity === 'Ultra Rare' || item.rarity === 'Legend') {
-      const root = document.getElementById('app-root');
-      root.classList.remove('shake');
-      void root.offsetWidth;
-      root.classList.add('shake');
-    }
-
-    setTimeout(() => {
-      cardEl.classList.add('flipped');
-      bloomedCount += 1;
-      updateBloomProgress();
-      if (item.rarity === 'Legend' && showGrandOverlay) {
-        showLegendGrandBloom(item);
-      }
-    }, 150);
-  }
-
-  function doPull(count) {
-    const banner = BANNERS[state.activeBanner];
-    if (banner.type === 'limited' && !state.limitedOpen) {
-      showToast('Đợt sự kiện này không mở Banner Limited — hãy chọn Kho Báu Windmere!');
-      return;
-    }
-    const cost = count * 160;
-    if (state.seeds < cost) {
-      showToast(`Thiếu Hạt Nắng! Cần ${cost.toLocaleString()} Hạt Nắng (bấm + Nạp ¥ hoặc +320 Farm).`);
-      return;
-    }
-    state.seeds -= cost;
-    const results = [];
-    let hasRarePlus = false;
-    for (let i = 0; i < count; i++) {
-      const needGuarantee = (count === 10 && i === 9 && !hasRarePlus);
-      const res = rollOne(banner, needGuarantee);
-      if (RARITY_RANK[res.rarity] >= 2) hasRarePlus = true;
-      results.push(res);
-    }
-    state.lastBatch = { bannerName: banner.name, count, cost, results };
-    saveState();
-    renderHeader();
-    renderStage();
-    playSowSound(count);
-    renderUnopenedGarden(results, banner.name, count);
-  }
-
-  // === 7. UI RENDERERS ===
-  function getWhaleTitle(cny) {
-    if (cny === 0) return 'Đảng Cày Chay Trong Sáng';
-    if (cny < 198) return 'Đảng Thẻ Tháng';
-    if (cny < 648) return 'Cá Con Tập Nạp';
-    if (cny < 1944) return 'Đảng 648 Chính Hiệu';
-    return 'Cá Voi Nuôi Sống Cổ Đông!';
-  }
-
-  function renderHeader() {
-    document.getElementById('seed-count').textContent = state.seeds.toLocaleString();
-    document.getElementById('cny-spent').textContent = state.cnySpent.toLocaleString();
-    document.getElementById('whale-status').textContent = 'Danh hiệu ví tiền: ' + getWhaleTitle(state.cnySpent);
-    document.getElementById('btn-sound').textContent = state.soundOn ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
-    document.getElementById('btn-toggle-blind').textContent = state.blindMode ? '🙈 Hào quang nụ: Ẩn (Mù)' : '👁️ Hào quang nụ: Hiện';
-
-    const evText = document.getElementById('event-status-text');
-    const evBtn = document.getElementById('btn-toggle-limited');
-    if (state.limitedOpen) {
-      evText.innerHTML = '📅 <strong>Trạng thái mùa sự kiện:</strong> Đang trong đợt Event có <strong>Banner Limited (Hạn 6 ngày)</strong>';
-      evBtn.textContent = '🔄 Giả lập: Event Không Có Limited';
-      evBtn.className = 'btn-sm';
-    } else {
-      evText.innerHTML = '📅 <strong>Trạng thái mùa sự kiện:</strong> Đợt Event xen kẽ <strong>KHÔNG có Banner Limited</strong> (chỉ mở Kho Báu Windmere)';
-      evBtn.textContent = '🌸 Bật Lại: Đợt Event Có Limited 6 Ngày';
-      evBtn.className = 'btn-sm off-lim';
-    }
-  }
-
-  function renderTabs() {
-    const wrap = document.getElementById('banner-tabs');
-    wrap.innerHTML = '';
-    if (!state.limitedOpen && BANNERS[state.activeBanner].type === 'limited') {
-      state.activeBanner = 'standard';
-    }
-    Object.values(BANNERS).forEach(b => {
-      const isClosed = b.type === 'limited' && !state.limitedOpen;
-      const btn = document.createElement('button');
-      btn.className = 'tab-btn' + (state.activeBanner === b.id ? ' active' : '') + (isClosed ? ' locked' : '');
-      const badgeClass = isClosed ? 'badge-closed' : (b.type === 'limited' ? 'badge-limited' : 'badge-std');
-      const badgeTxt = isClosed ? 'TẠM ĐÓNG · ĐỢT EVENT KHÔNG CÓ LIMITED' : b.badge;
-      btn.innerHTML = `
-        <span class="tab-badge ${badgeClass}">${badgeTxt}</span>
-        <div class="tab-title">${b.icon} ${b.name}</div>
-        <div class="tab-sub">${b.sub}</div>
-      `;
-      btn.onclick = () => {
-        if (isClosed) { showToast('Đợt sự kiện hiện tại không có Banner Limited — hãy gieo tại Kho Báu Windmere!'); return; }
-        state.activeBanner = b.id; saveState(); renderTabs(); renderStage();
-      };
-      wrap.appendChild(btn);
-    });
-  }
-
-  function renderStage() {
-    const b = BANNERS[state.activeBanner];
-    document.getElementById('stage-hero').className = 'stage-hero ' + b.theme;
-    const badge = document.getElementById('hero-badge');
-    badge.className = 'tab-badge ' + (b.type === 'limited' ? 'badge-limited' : 'badge-std');
-    badge.textContent = b.badge;
-    document.getElementById('hero-title').textContent = b.name;
-    document.getElementById('hero-desc').textContent = b.desc;
-    document.getElementById('arch-icon').textContent = b.icon;
-
-    const feat = document.getElementById('featured-list');
-    feat.innerHTML = '';
-    b.featuredLegend.slice(0, 2).forEach(it => {
-      feat.innerHTML += `<div class="feat-chip legend"><span class="tag-rarity r-legend">🌹 LEGEND 0.5%</span><span>${it.icon} <strong>${it.name}</strong> — <span style="color:var(--text-muted)">${it.cat}</span></span></div>`;
-    });
-    b.featuredUR.slice(0, 2).forEach(it => {
-      feat.innerHTML += `<div class="feat-chip ur"><span class="tag-rarity r-ur">🪻 ULTRA RARE 1.9%</span><span>${it.icon} <strong>${it.name}</strong></span></div>`;
-    });
-
-    const isLim = b.type === 'limited';
-    document.getElementById('pity-val').textContent = `${isLim ? state.pityLim : state.pityStd} / 90`;
-    document.getElementById('guarantee-wrap').style.display = isLim ? 'inline' : 'none';
-    document.getElementById('guarantee-val').textContent = state.guaranteeLim ? '100% Trúng Limited!' : '50 / 50';
-    document.getElementById('total-pulls').textContent = state.totalPulls;
-  }
-
-  function rarityBadgeClass(r) {
-    if (r === 'Legend') return 'r-legend';
-    if (r === 'Ultra Rare') return 'r-ur';
-    if (r === 'Rare') return 'r-rare';
-    if (r === 'Common') return 'r-common';
-    return 'r-regular';
-  }
-  function cardFrontClass(r) {
-    if (r === 'Legend') return 'r-legend-card';
-    if (r === 'Ultra Rare') return 'r-ur-card';
-    if (r === 'Rare') return 'r-rare-card';
-    if (r === 'Common') return 'r-common-card';
-    return 'r-regular-card';
-  }
-
-  function renderUnopenedGarden(results, bannerName, count) {
-    const panel = document.getElementById('results-panel');
-    const grid = document.getElementById('cards-grid');
-    panel.classList.add('show');
-    document.getElementById('results-title').textContent = `🌱 Luống Hoa Vừa Nảy Nụ (${count} nụ) · ${bannerName}`;
-    grid.className = 'cards-grid' + (count === 1 ? ' single-grid' : '');
-    grid.innerHTML = '';
-    currentCards = [];
-    bloomedCount = 0;
-
-    results.forEach((it, idx) => {
-      const m = BLOOM_META[it.rarity];
-      const card = document.createElement('div');
-      card.className = 'g-card';
-      const hintCls = state.blindMode ? 'hint-blind' : m.hintClass;
-      card.innerHTML = `
-        <div class="g-card-inner">
-          <div class="g-face g-back ${hintCls}">
-            <div class="bud-slot-no">Nụ #${idx + 1}</div>
-            <div class="bud-stage">
-              <div class="bud-halo"></div>
-              ${buildBudSVG(it.rarity, state.blindMode)}
-            </div>
-            <div class="bud-cta">✨ Chạm để bung nở</div>
-          </div>
-          <div class="g-face g-front ${cardFrontClass(it.rarity)}">
-            ${it.isUp ? '<span class="up-tag">UP LIMITED</span>' : ''}
-            <div>
-              <span class="tag-rarity ${rarityBadgeClass(it.rarity)}">${it.rarity}</span>
-              <div class="flower-label">${it.flowerEmoji} ${it.flowerName}</div>
-            </div>
-            <div class="card-icon">${it.icon}</div>
-            <div>
-              <div class="card-name">${it.name}</div>
-              <div class="card-cat">${it.cat}</div>
-              <div class="card-lore">${it.lore}</div>
-            </div>
-          </div>
-        </div>
-      `;
-      card.addEventListener('mouseenter', () => { if (!card.classList.contains('flipped')) playHoverTick(); });
-      card.addEventListener('click', () => bloomSingleCard(card, it, true));
-      grid.appendChild(card);
-      currentCards.push({ card, item: it });
-    });
-
-    updateBloomProgress();
-    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  function renderTopup() {
-    const grid = document.getElementById('topup-grid');
-    grid.innerHTML = '';
-    TOPUP_PACKS.forEach(p => {
-      const btn = document.createElement('button');
-      btn.className = 'pack-btn';
-      btn.innerHTML = `
-        <div class="pack-pearls">☀️ +${p.seeds.toLocaleString()}</div>
-        <div class="pack-price">¥${p.cny.toLocaleString()}</div>
-        <div class="pack-tag">${p.label}</div>
-      `;
-      btn.onclick = () => {
-        state.seeds += p.seeds; state.cnySpent += p.cny; saveState(); renderHeader(); closeModal('modal-topup');
-        playNote(659.25, 0.25, 'sine', 0.07);
-        showToast(`Đã nạp +${p.seeds.toLocaleString()} Hạt Nắng (-¥${p.cny.toLocaleString()})!`);
-      };
-      grid.appendChild(btn);
-    });
-  }
-
-  function renderHistory() {
-    const list = document.getElementById('history-list');
-    const cLeg = state.history.filter(x => x.rarity === 'Legend').length;
-    const cUR = state.history.filter(x => x.rarity === 'Ultra Rare').length;
-    const cRare = state.history.filter(x => x.rarity === 'Rare').length;
-    document.getElementById('stats-summary').textContent = `Tổng ${state.totalPulls} hạt · 🌹 Legend: ${cLeg} · 🪻 Ultra Rare: ${cUR} · 💠 Rare: ${cRare}`;
-    if (!state.history.length) {
-      list.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:18px;">Chưa có đóa hoa nào nở.</p>';
-      return;
-    }
-    list.innerHTML = state.history.slice(0, 80).map(h => `
-      <div class="hist-row">
-        <span><span class="tag-rarity ${rarityBadgeClass(h.rarity)}">${h.rarity}</span> ${h.flowerEmoji} <strong>${h.name}</strong>${h.isUp ? ' <small style="color:#ffba52;">[UP]</small>' : ''}</span>
-        <span style="font-size:0.74rem; color:var(--text-muted); white-space:nowrap;">#${h.pullNo} · ${h.bannerName}</span>
-      </div>
-    `).join('');
+  function budSVG(r, blind) {
+    var m = BLOOM_META[r], top = blind ? '#d7f4e8' : m.budTop, mid = blind ? '#5ab093' : m.budMid;
+    var gid = 'mb' + Math.random().toString(36).slice(2, 8);
+    return '<svg class="mb-bud-svg" viewBox="0 0 100 136"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + top + '"/><stop offset="100%" stop-color="' + mid + '"/></linearGradient></defs><ellipse cx="50" cy="126" rx="34" ry="7" fill="#233b35" stroke="#5cc49c" stroke-opacity="0.4"/><path d="M50 124 Q46 95 50 66" stroke="#60c496" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M48 104 Q28 96 25 84 Q40 86 49 98 Z" fill="#4eb085"/><path d="M50 96 Q72 88 76 76 Q60 79 50 91 Z" fill="#5ec296"/><path d="M36 68 Q50 80 64 68 Q56 60 50 66 Q44 60 36 68 Z" fill="#469e76"/><path d="M50 22 C66 36, 68 58, 50 70 C32 58, 34 36, 50 22 Z" fill="url(#' + gid + ')"/><path d="M50 26 C59 40, 58 58, 50 68 C42 58, 41 40, 50 26 Z" fill="#fff" fill-opacity="0.28"/></svg>';
   }
 
   function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2600);
+    var t = $('mb-toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove('show'); }, 2400);
   }
-  const openModal = id => document.getElementById(id).classList.add('open');
-  const closeModal = id => document.getElementById(id).classList.remove('open');
 
-  // === 8. WIRE EVENTS ===
-  document.getElementById('btn-pull-1').onclick = () => doPull(1);
-  document.getElementById('btn-pull-10').onclick = () => doPull(10);
-  document.getElementById('btn-topup').onclick = () => { renderTopup(); openModal('modal-topup'); };
-  document.getElementById('btn-farm').onclick = () => {
-    state.seeds += 320; saveState(); renderHeader();
-    playNote(587.33, 0.22, 'sine', 0.06);
-    showToast('Đã nhận +320 Hạt Nắng từ Thám Hiểm & Daily!');
-  };
-  document.getElementById('btn-history').onclick = () => { renderHistory(); openModal('modal-history'); };
-  document.getElementById('btn-sound').onclick = () => {
-    state.soundOn = !state.soundOn; saveState(); renderHeader();
-    if (state.soundOn) playNote(659.25, 0.2, 'triangle', 0.06);
-  };
-  document.getElementById('btn-toggle-blind').onclick = () => {
-    state.blindMode = !state.blindMode; saveState(); renderHeader();
-    currentCards.forEach(({ card, item }) => {
-      if (!card.classList.contains('flipped')) {
-        const back = card.querySelector('.g-back');
-        back.className = 'g-face g-back ' + (state.blindMode ? 'hint-blind' : BLOOM_META[item.rarity].hintClass);
-        back.querySelector('.bud-stage').innerHTML = `<div class="bud-halo"></div>${buildBudSVG(item.rarity, state.blindMode)}`;
+  // === 9. INTERACTIVE RENDERERS ===
+  var curCards = [], bloomed = 0;
+  function whaleTitle(c) {
+    if (c === 0) return 'Đảng Cày Chay Trong Sáng';
+    if (c < 198) return 'Đảng Thẻ Tháng';
+    if (c < 648) return 'Cá Con Tập Nạp';
+    if (c < 1944) return 'Đảng 648 Chính Hiệu';
+    return 'Cá Voi Nuôi Sống Cổ Đông!';
+  }
+  function renderTop() {
+    $('mb-seeds').textContent = state.seeds.toLocaleString();
+    $('mb-cny').textContent = state.cnySpent.toLocaleString();
+    $('mb-whale').textContent = whaleTitle(state.cnySpent);
+    $('mb-btn-sound').textContent = state.soundOn ? '🔊 Tiếng: Bật' : '🔇 Tiếng: Tắt';
+    $('mb-btn-blind').textContent = state.blindMode ? '🙈 Hào quang: Ẩn' : '👁️ Hào quang: Hiện';
+    if (state.limitedOpen) {
+      $('mb-evtxt').innerHTML = '📅 <strong>Đợt Event có Banner Limited</strong> (Còn <strong>' + state.limitedDaysLeft + '/6 ngày</strong>)';
+      $('mb-btn-lim').textContent = '🔄 Giả lập: Event Không Limited';
+      $('mb-btn-lim').className = 'mb-btn';
+    } else {
+      $('mb-evtxt').innerHTML = '📅 Đợt Event xen kẽ <strong>KHÔNG có Banner Limited</strong> (chỉ mở Kho Báu Windmere)';
+      $('mb-btn-lim').textContent = '🌸 Bật Limited 6 Ngày';
+      $('mb-btn-lim').className = 'mb-btn warn';
+    }
+  }
+  function renderTabs() {
+    var w = $('mb-tabs'); w.innerHTML = '';
+    if (!state.limitedOpen && BANNERS[state.activeBanner].type === 'limited') state.activeBanner = 'standard';
+    Object.keys(BANNERS).forEach(function (k) {
+      var b = BANNERS[k], closed = b.type === 'limited' && !state.limitedOpen;
+      var btn = document.createElement('button');
+      btn.className = 'mb-tab' + (state.activeBanner === b.id ? ' active' : '') + (closed ? ' locked' : '');
+      var bCls = closed ? 'off' : (b.type === 'limited' ? 'lim' : 'std');
+      var bTxt = closed ? 'TẠM ĐÓNG' : (b.type === 'limited' ? ('LIMITED · CÒN ' + state.limitedDaysLeft + '/6 NGÀY') : 'THƯỜNG · VĨNH VIỄN');
+      btn.innerHTML = '<span class="mb-badge ' + bCls + '">' + bTxt + '</span><div class="mb-tab-t">' + b.icon + ' ' + b.name + '</div><div class="mb-tab-s">' + b.sub + '</div>';
+      btn.onclick = function () {
+        if (closed) { showToast('Đợt Event này không mở Banner Limited!'); return; }
+        state.activeBanner = b.id; renderTabs(); renderStage();
+      };
+      w.appendChild(btn);
+    });
+  }
+  function renderStage() {
+    var b = BANNERS[state.activeBanner], isLim = b.type === 'limited';
+    $('mb-hero').className = 'mb-hero ' + b.theme;
+    var hb = $('mb-hbadge');
+    hb.className = 'mb-badge ' + (isLim ? 'lim' : 'std');
+    hb.textContent = isLim ? ('BANNER LIMITED · CÒN ' + state.limitedDaysLeft + '/6 NGÀY') : 'BANNER THƯỜNG · MỞ VĨNH VIỄN';
+    $('mb-htitle').textContent = b.name;
+    $('mb-hdesc').textContent = b.desc;
+    $('mb-aico').textContent = b.icon;
+    var f = $('mb-hfeat'); f.innerHTML = '';
+    b.featuredLegend.slice(0, 2).forEach(function (it) {
+      f.innerHTML += '<div class="mb-chip leg"><span class="mb-rtag r-leg">🌹 LEGEND 0.5%</span><span>' + it.icon + ' <strong>' + it.name + '</strong></span></div>';
+    });
+    b.featuredUR.slice(0, 2).forEach(function (it) {
+      f.innerHTML += '<div class="mb-chip ur"><span class="mb-rtag r-ur">🪻 ULTRA RARE 1.9%</span><span>' + it.icon + ' <strong>' + it.name + '</strong></span></div>';
+    });
+    $('mb-pity').textContent = (isLim ? state.pityLim : state.pityStd) + ' / 90';
+    $('mb-gwrap').style.display = isLim ? 'inline' : 'none';
+    $('mb-gval').textContent = state.guaranteeLim ? '100% Trúng Limited!' : '50 / 50';
+  }
+
+  function updateProg() {
+    $('mb-prog').innerHTML = 'Đã nở: <strong>' + bloomed + ' / ' + curCards.length + '</strong> bông';
+    if (bloomed === curCards.length && curCards.length > 0) {
+      $('mb-gtitle').textContent = '🌸 Toàn Bộ Luống Hoa Đã Bung Nở (' + curCards.length + ' bông)';
+    }
+  }
+  function bloomCard(el, it, showBig) {
+    if (el.classList.contains('flipped')) return;
+    el.classList.add('blooming');
+    var rc = el.getBoundingClientRect();
+    playBloomSound(it.rarity);
+    spawnBurst(rc.left + rc.width / 2, rc.top + rc.height / 2, it.rarity);
+    if (it.rarity === 'Ultra Rare' || it.rarity === 'Legend') {
+      var app = $('mb-app'); app.classList.remove('mb-shake'); void app.offsetWidth; app.classList.add('mb-shake');
+    }
+    setTimeout(function () {
+      el.classList.add('flipped'); bloomed += 1; updateProg();
+      if (it.rarity === 'Legend' && showBig) showLegendOverlay(it);
+    }, 145);
+  }
+
+  function renderGarden(results, bannerName, count) {
+    var g = $('mb-garden'), grid = $('mb-grid');
+    g.classList.add('show');
+    $('mb-copybox').classList.remove('show');
+    $('mb-gtitle').textContent = '🌱 Luống Hoa Vừa Nảy Nụ (' + count + ' nụ) · ' + bannerName;
+    grid.className = 'mb-grid' + (count === 1 ? ' single' : '');
+    grid.innerHTML = ''; curCards = []; bloomed = 0;
+
+    results.forEach(function (it, idx) {
+      var m = BLOOM_META[it.rarity];
+      var card = document.createElement('div');
+      card.className = 'mb-card';
+      var hCls = state.blindMode ? 'hint-blind' : m.hint;
+      card.innerHTML =
+        '<div class="mb-card-in">' +
+        '  <div class="mb-face mb-back ' + hCls + '">' +
+        '    <div class="mb-slot">Nụ #' + (idx + 1) + '</div>' +
+        '    <div class="mb-bud-stage"><div class="mb-bud-halo"></div>' + budSVG(it.rarity, state.blindMode) + '</div>' +
+        '    <div class="mb-cta">✨ Chạm bung nở</div>' +
+        '  </div>' +
+        '  <div class="mb-face mb-front ' + m.cCls + '">' +
+        (it.isUp ? '<span class="mb-uptag">UP LIMITED</span>' : '') +
+        '    <div><span class="mb-rtag ' + m.rCls + '">' + it.rarity + '</span><div class="mb-flabel">' + it.flowerEmoji + ' ' + it.flowerName + '</div></div>' +
+        '    <div class="mb-cicon">' + it.icon + '</div>' +
+        '    <div><div class="mb-cname">' + it.name + '</div><div class="mb-ccat">' + it.cat + '</div><div class="mb-clore">' + it.lore + '</div></div>' +
+        '  </div>' +
+        '</div>';
+      card.onclick = function () { bloomCard(card, it, true); };
+      grid.appendChild(card);
+      curCards.push({ el: card, it: it });
+    });
+    updateProg();
+  }
+
+  function doPull(count, silentInit) {
+    var b = BANNERS[state.activeBanner];
+    if (b.type === 'limited' && !state.limitedOpen) { showToast('Đợt này không có Limited — chọn Kho Báu Windmere!'); return; }
+    var cost = count * 160;
+    if (state.seeds < cost) { showToast('Thiếu Hạt Nắng! Cần ' + cost.toLocaleString() + ' Hạt Nắng (bấm + Nạp ¥).'); return; }
+    state.seeds -= cost;
+    var res = [], hasRare = false;
+    for (var i = 0; i < count; i++) {
+      var needG = (count === 10 && i === 9 && !hasRare);
+      var one = rollOne(b, needG);
+      if (RANK[one.rarity] >= 2) hasRare = true;
+      res.push(one);
+    }
+    state.lastBatch = { bannerName: b.name, count: count, cost: cost, results: res };
+    renderTop(); renderStage();
+    if (!silentInit) playSowSound(count);
+    renderGarden(res, b.name, count);
+  }
+
+  function formatCopyText() {
+    if (!state.lastBatch) return '';
+    var b = state.lastBatch, isLim = BANNERS[state.activeBanner].type === 'limited';
+    var lines = [
+      '🌸 [BLOOMING - ' + b.bannerName + ']',
+      'Gieo ' + b.count + ' hạt: -' + b.cost.toLocaleString() + ' Hạt Nắng (Còn: ' + state.seeds.toLocaleString() + ') | Tổng nạp: ¥' + state.cnySpent.toLocaleString(),
+      'Pity Hoa Hồng Vàng: ' + (isLim ? state.pityLim : state.pityStd) + '/90' + (isLim ? ' | Trạng thái: ' + (state.guaranteeLim ? 'Bảo hiểm 100% Limited' : '50/50') : '')
+    ];
+    b.results.forEach(function (r, i) {
+      lines.push((i + 1) + '. ' + r.flowerEmoji + ' ' + r.flowerName + ' [' + r.rarity + (r.isUp ? ' - UP LIMITED' : '') + '] -> ' + r.name + ' (' + r.cat + ')');
+    });
+    return lines.join('\n');
+  }
+
+  // === 10. WIRE EVENTS ===
+  $('mb-p1').onclick = function () { doPull(1, false); };
+  $('mb-p10').onclick = function () { doPull(10, false); };
+  $('mb-btn-sound').onclick = function () { state.soundOn = !state.soundOn; renderTop(); if (state.soundOn) playNote(659.25, 0.2, 'triangle', 0.06); };
+  $('mb-btn-blind').onclick = function () {
+    state.blindMode = !state.blindMode; renderTop();
+    curCards.forEach(function (o) {
+      if (!o.el.classList.contains('flipped')) {
+        var bk = o.el.querySelector('.mb-back');
+        bk.className = 'mb-face mb-back ' + (state.blindMode ? 'hint-blind' : BLOOM_META[o.it.rarity].hint);
+        bk.querySelector('.mb-bud-stage').innerHTML = '<div class="mb-bud-halo"></div>' + budSVG(o.it.rarity, state.blindMode);
       }
     });
   };
-  document.getElementById('btn-toggle-limited').onclick = () => {
+  $('mb-btn-lim').onclick = function () {
     state.limitedOpen = !state.limitedOpen;
     if (!state.limitedOpen) state.activeBanner = 'standard';
-    saveState(); renderHeader(); renderTabs(); renderStage();
+    renderTop(); renderTabs(); renderStage();
   };
-  document.getElementById('btn-bloom-all').onclick = () => {
-    const remaining = currentCards.filter(({ card }) => !card.classList.contains('flipped'));
-    if (!remaining.length) { showToast('Toàn bộ nụ hoa đã nở hết rồi!'); return; }
-    let legendFound = null;
-    remaining.forEach(({ card, item }, idx) => {
-      if (item.rarity === 'Legend') legendFound = item;
-      setTimeout(() => bloomSingleCard(card, item, false), idx * 185);
+  $('mb-btn-all').onclick = function () {
+    var rem = curCards.filter(function (o) { return !o.el.classList.contains('flipped'); });
+    if (!rem.length) { showToast('Tất cả nụ hoa đã bung nở hết rồi!'); return; }
+    var leg = null;
+    rem.forEach(function (o, idx) {
+      if (o.it.rarity === 'Legend') leg = o.it;
+      setTimeout(function () { bloomCard(o.el, o.it, false); }, idx * 170);
     });
-    if (legendFound) {
-      setTimeout(() => showLegendGrandBloom(legendFound), remaining.length * 185 + 220);
-    }
+    if (leg) setTimeout(function () { showLegendOverlay(leg); }, rem.length * 170 + 210);
   };
-  document.getElementById('btn-copy-ai').onclick = () => {
-    if (!state.lastBatch) return;
-    const b = state.lastBatch;
-    const isLim = BANNERS[state.activeBanner].type === 'limited';
-    const lines = [
-      `🌸 [BLOOMING - ${b.bannerName}]`,
-      `Gieo ${b.count} hạt: -${b.cost.toLocaleString()} Hạt Nắng (Còn: ${state.seeds.toLocaleString()}) | Tổng nạp: ¥${state.cnySpent.toLocaleString()}`,
-      `Pity Hoa Hồng Vàng: ${isLim ? state.pityLim : state.pityStd}/90${isLim ? ' | Trạng thái: ' + (state.guaranteeLim ? 'Bảo hiểm 100% Limited' : '50/50') : ''}`,
-      ...b.results.map((r, i) => `${i + 1}. ${r.flowerEmoji} ${r.flowerName} [${r.rarity}${r.isUp ? ' - UP LIMITED' : ''}] -> ${r.name} (${r.cat})`)
-    ].join('\n');
-    navigator.clipboard.writeText(lines).then(() => showToast('Đã copy hoa nở Blooming! Dán thẳng vào AI Studio nhé.')).catch(() => {
-      prompt('Copy đoạn dưới đây dán vào AI Studio:', lines);
+  $('mb-btn-copy').onclick = function () {
+    var txt = formatCopyText(); if (!txt) return;
+    $('mb-copyta').value = txt;
+    $('mb-copybox').classList.add('show');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { showToast('Đã copy kết quả Blooming! Dán vào chat nhé.'); }).catch(function () { showToast('Đã mở khung kết quả bên dưới để copy!'); });
+    } else { showToast('Đã mở khung kết quả bên dưới để copy!'); }
+  };
+  $('mb-btn-topup').onclick = function () {
+    var pk = $('mb-packs'); pk.innerHTML = '';
+    TOPUP_PACKS.forEach(function (p) {
+      var btn = document.createElement('button');
+      btn.className = 'mb-pack';
+      btn.innerHTML = '<div style="font-weight:800;color:#fff0c2;">☀️ +' + p.seeds.toLocaleString() + '</div><div style="color:#f5d896;font-weight:700;margin-top:3px;">¥' + p.cny.toLocaleString() + '</div><div style="font-size:0.66rem;color:#a6b4c8;margin-top:2px;">' + p.label + '</div>';
+      btn.onclick = function () {
+        state.seeds += p.seeds; state.cnySpent += p.cny; renderTop(); $('mb-mtopup').classList.remove('open');
+        playNote(659.25, 0.24, 'sine', 0.07);
+        showToast('Đã nạp +' + p.seeds.toLocaleString() + ' Hạt Nắng (-¥' + p.cny.toLocaleString() + ')!');
+      };
+      pk.appendChild(btn);
     });
+    $('mb-mtopup').classList.add('open');
   };
-  document.getElementById('btn-reset-save').onclick = () => {
-    if (confirm('Reset toàn bộ Hạt Nắng, Pity và Sổ Hoa về ban đầu?')) {
-      state = defaultState(); saveState();
-      renderHeader(); renderTabs(); renderStage(); renderHistory();
-      document.getElementById('results-panel').classList.remove('show');
-      showToast('Đã làm mới Vườn Blooming!');
-    }
-  };
-  document.querySelectorAll('[data-close]').forEach(btn => btn.onclick = () => closeModal(btn.getAttribute('data-close')));
-  document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); }));
+  $('mb-mclose').onclick = function () { $('mb-mtopup').classList.remove('open'); };
+  $('mb-mtopup').onclick = function (e) { if (e.target === $('mb-mtopup')) $('mb-mtopup').classList.remove('open'); };
 
-  // === 9. AMBIENT DRIFTING FIREFLIES ===
-  const bgCanvas = document.getElementById('bg-canvas');
-  const bgCtx = bgCanvas.getContext('2d');
-  let motes = [];
-  function initBg() {
-    bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight;
-    motes = Array.from({ length: 72 }, () => ({
-      x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
-      r: Math.random() * 2 + 0.6, a: Math.random(),
-      da: (Math.random() - 0.5) * 0.014,
-      vx: (Math.random() - 0.5) * 0.16, vy: -0.1 - Math.random() * 0.2,
-      mint: Math.random() < 0.45
-    }));
-  }
-  function drawBg() {
-    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-    motes.forEach(m => {
-      m.x += m.vx; m.y += m.vy;
-      if (m.y < -6) { m.y = bgCanvas.height + 6; m.x = Math.random() * bgCanvas.width; }
-      m.a += m.da; if (m.a <= 0.15 || m.a >= 0.9) m.da *= -1;
-      bgCtx.fillStyle = m.mint ? `rgba(139, 224, 192, ${m.a.toFixed(2)})` : `rgba(245, 216, 150, ${m.a.toFixed(2)})`;
-      bgCtx.beginPath(); bgCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2); bgCtx.fill();
-    });
-    requestAnimationFrame(drawBg);
-  }
-  window.addEventListener('resize', initBg);
-  initBg(); drawBg();
-
-  renderHeader(); renderTabs(); renderStage();
+  // === 11. BOOT ===
+  renderTop(); renderTabs(); renderStage();
+  if (cfg.mode === 'pull1') doPull(1, true);
+  else if (cfg.mode === 'pull10') doPull(10, true);
 })();
-</script>
-</body>
-</html>
