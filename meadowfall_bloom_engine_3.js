@@ -10,7 +10,7 @@
     document.body.appendChild(root);
   }
 
-  // === 1. SCOPED MOBILE-FIRST STYLES (AI-Authoritative Cutscene & Result Showcase v3) ===
+  // === 1. SCOPED MOBILE-FIRST STYLES (AI-Authoritative Cutscene & Result Showcase v4) ===
   var CSS = [
     ':root{--mb-card:rgba(16,24,40,0.95);--mb-gold:#f5d896;--mb-gold-dim:#bfa163;--mb-mint:#8be0c0;--mb-text:#f6f3eb;--mb-muted:#a6b4c8;--mb-reg:#cbd4e2;--mb-com:#7de2b8;--mb-rare:#66beff;--mb-ur:#cc88ff;--mb-leg:#ffd369;--mb-border:rgba(245,216,150,0.28);}',
     '*{box-sizing:border-box;margin:0;padding:0;min-width:0;}',
@@ -28,7 +28,9 @@
     '.mb-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:rgba(10,15,28,0.86);border:1px solid rgba(255,255,255,0.14);font-size:0.74rem;font-weight:700;white-space:nowrap;}',
     '.mb-pill.sun{border-color:rgba(255,211,105,0.55);color:#fff0c2;}',
     '.mb-pill.cny{border-color:rgba(255,160,110,0.45);color:#ffd4ba;}',
-    '.mb-pill.saved{border-color:rgba(139,224,192,0.52);color:#b0f7dc;background:rgba(139,224,192,0.12);font-size:0.69rem;}',
+    '.mb-costbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;width:100%;padding:7px 10px;border-radius:9px;background:rgba(255,211,105,0.09);border:1px solid rgba(255,211,105,0.32);font-size:0.73rem;color:#fff0c2;}',
+    '.mb-costbar strong{color:#ffd875;}',
+    '.mb-costbar .topup-mini{font-size:0.67rem;color:#ffd4ba;}',
     '.mb-btn{cursor:pointer;border:1px solid var(--mb-border);background:rgba(245,216,150,0.12);color:var(--mb-gold);padding:5px 10px;border-radius:999px;font-size:0.72rem;font-weight:600;transition:transform .14s,background .18s;max-width:100%;white-space:nowrap;}',
     '.mb-btn:hover{background:rgba(245,216,150,0.24);transform:translateY(-1px);}',
     '.mb-btn.mint{border-color:rgba(139,224,192,0.5);color:#a7f3d8;background:rgba(139,224,192,0.12);}',
@@ -464,7 +466,6 @@
     '    <div class="mb-wallet">',
     '      <div class="mb-pill sun">☀️ <span id="mb-seeds">0</span></div>',
     '      <div class="mb-pill cny" id="mb-cny-pill">💳 Ví ¥<span id="mb-cny">0</span></div>',
-    '      <div class="mb-pill saved">✅ Đồng bộ AI</div>',
     '      <button class="mb-btn" id="mb-btn-sound">🔊 Tiếng</button>',
     '    </div>',
     '  </div>',
@@ -486,11 +487,15 @@
     '        <div class="mb-arch-wrap"><div class="mb-arch"><div class="mb-arch-glow"></div><div class="mb-arch-ico" id="mb-aico">🪻</div><div class="mb-arch-soil"></div></div></div>',
     '      </div>',
     '      <div class="mb-cmdbar">',
+    '        <div class="mb-costbar">',
+    '          <span>🌱 Gieo hạt: <strong>160 ☀️ / 1 lần</strong> · <strong>1.600 ☀️ / 10 lần</strong></span>',
+    '          <span class="topup-mini">💳 Nạp (/topup): 6¥=60 · 30¥=300 · 68¥=680 · 198¥=1.980 · 328¥=3.280 · 648¥=6.480 ☀️</span>',
+    '        </div>',
     '        <div class="mb-pity">',
     '          <span>Pity Legend: <strong id="mb-pity">0 / 90</strong></span>',
     '          <span id="mb-gwrap">Bảo hiểm: <strong id="mb-gval">50/50</strong></span>',
     '        </div>',
-    '        <div class="mb-cmdhint">💬 Nhập lệnh trong khung chat để AI trừ tài sản, lưu túi đồ &amp; phát Cutscene: <code>/gacha 1</code> · <code>/gacha 10</code> · <code>/gacha 20</code> · <code>/gacha 10 standard</code> · <code>/topup 648</code></div>',
+    '        <div class="mb-cmdhint">💬 Nhập lệnh trong khung chat để gieo hạt &amp; mở Cutscene: <code>/gacha 1</code> (160☀️) · <code>/gacha 10</code> (1.600☀️) · <code>/gacha 10 standard</code> · <code>/topup 648</code></div>',
     '      </div>',
     '      <div class="mb-rates">',
     '        <span>🌼 Regular 58%</span><span>🌿 Common 28%</span><span>💠 Rare 11.6%</span><span>🪻 UR 1.9%</span><span>🌹 Legend 0.5% (74/90)</span>',
@@ -506,7 +511,7 @@
     '      </div>',
     '    </div>',
     '    <div class="mb-ghint">',
-    '      <span>👆 Chạm vào từng hạt mầm để xem hoa <strong>nảy mầm &amp; bung nở</strong>! Kết quả đã được AI lưu vào túi đồ.</span>',
+    '      <span>👆 Chạm vào từng hạt mầm để xem hoa <strong>nảy mầm &amp; bung nở</strong>! Vật phẩm đã được cất vào túi đồ.</span>',
     '      <span id="mb-prog">Đã nở: <strong>0 / 0</strong></span>',
     '    </div>',
     '    <div class="mb-summary" id="mb-summary">',
@@ -517,7 +522,7 @@
     '      </div>',
     '    </div>',
     '    <div class="mb-grid" id="mb-grid"></div>',
-    '    <div class="mb-cmdhint" style="margin-top:10px;">💬 Muốn gieo tiếp hoặc nạp thêm? Nhập trực tiếp trong khung chat: <code>/gacha [số hạt]</code> · <code>/banner</code> · <code>/topup [6/30/68/198/328/648]</code></div>',
+    '    <div class="mb-cmdhint" style="margin-top:10px;">💬 Gieo tiếp (<strong>160 ☀️ / 1 lần</strong> · <strong>1.600 ☀️ / 10 lần</strong>) hoặc nạp thêm qua khung chat: <code>/gacha [số hạt]</code> · <code>/banner</code> · <code>/topup [6/30/68/198/328/648]</code></div>',
     '  </div>',
     '</div>',
     '<div id="mb-wish-ov">',
@@ -1082,7 +1087,7 @@
     }
     $('mb-subtitle').textContent = state.mode === 'result'
       ? ('Kết quả gieo ' + state.results.length + ' hạt · ' + state.bannerName)
-      : 'Khung Xem Banner & Tỉ Lệ (Tự Động Lưu Qua Chat)';
+      : 'Vườn Hoa Gieo Mầm · Tỉ Lệ & Banner (160 ☀️ / lần)';
     $('mb-btn-sound').textContent = state.soundOn ? '🔊 Tiếng' : '🔇 Tắt tiếng';
     $('mb-btn-blind').textContent = state.blindMode ? '🙈 Nụ bí mật: Bật' : '👁️ Hé màu nụ: Bật';
     if (state.limitedOpen) {
@@ -1104,7 +1109,7 @@
     rc.style.display = 'flex';
     rc.innerHTML =
       '<span>🧾 Đã trừ: <span class="spent">-' + state.costSeeds.toLocaleString() + ' ☀️</span> → Còn <strong>' + state.seeds.toLocaleString() + ' ☀️</strong>' + topupNote + '</span>' +
-      '<span>' + pityTxt + ' · <strong>Đã lưu tự động</strong></span>';
+      '<span>' + pityTxt + ' · <strong>Đã cất vào túi đồ</strong></span>';
   }
 
   function renderTabs() {
